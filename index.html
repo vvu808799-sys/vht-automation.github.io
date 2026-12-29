@@ -1,0 +1,1478 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>VŨ HUY TÙNG AUTOMATION — 3D Factory & Robotics Simulator</title>
+<style>
+:root{color-scheme:dark;--bg:#070b14;--pn:#0e1525;--ln:#22304d;--tx:#e6edf7;--mu:#8fa0bd;--ac:#22d3ee;--ok:#22c55e;--ng:#ef4444;--wn:#f59e0b}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);color:var(--tx);font:13px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+button,input{font:inherit;color:inherit}
+button.btn{background:#17233b;border:1px solid var(--ln);border-radius:8px;padding:9px 10px;cursor:pointer;font-weight:700;color:var(--tx);touch-action:manipulation}
+button.btn:hover{filter:brightness(1.25)}
+button.btn:disabled{opacity:.4;cursor:not-allowed}
+button.btn.go{background:#15803d}button.btn.stop{background:#b45309}button.btn.rst{background:#1d4ed8}
+button.btn.es{background:#dc2626;border:3px solid #facc15;letter-spacing:1px}
+button.btn.es.on{animation:blink .6s infinite}
+@keyframes blink{50%{filter:brightness(1.8)}}
+/* Đăng nhập */
+#login{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:16px;background:radial-gradient(circle at 30% 20%,rgba(34,211,238,.2),transparent 45%),radial-gradient(circle at 75% 80%,rgba(245,158,11,.17),transparent 45%),rgba(5,8,16,.86);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);transition:opacity .4s}
+#login.hide{opacity:0;pointer-events:none;visibility:hidden;transition:opacity .4s,visibility 0s .4s}
+.card{width:min(380px,100%);padding:28px 24px;border-radius:20px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.18);box-shadow:0 30px 80px rgba(0,0,0,.6);text-align:center}
+.card h1{font-size:20px;letter-spacing:1px}.card p{color:var(--mu);margin:4px 0 18px}
+#pw{width:100%;padding:13px;border-radius:10px;border:1px solid var(--ln);background:rgba(0,0,0,.4);text-align:center;font-size:20px;letter-spacing:6px;outline:none;margin-bottom:12px}
+#pw:focus{border-color:var(--ac)}
+#loginBtn{width:100%;font-size:15px;background:linear-gradient(90deg,#0891b2,#2563eb)}
+#msg{min-height:22px;margin-top:12px;font-weight:800}
+.shake{animation:shake .45s}
+@keyframes shake{20%,60%{transform:translateX(-12px)}40%,80%{transform:translateX(12px)}}
+/* Bố cục */
+#app{display:grid;grid-template-columns:230px minmax(0,1fr) 350px;grid-template-rows:auto minmax(0,1fr);height:100vh;height:100dvh}
+header{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;padding:9px 14px;background:var(--pn);border-bottom:1px solid var(--ln)}
+.brand{font-weight:900;letter-spacing:.5px}.brand b{color:var(--wn)}.brand small{display:block;color:var(--mu);font-weight:500;font-size:11px}
+.minfo{flex:1;min-width:200px}.minfo strong{font-size:15px;color:var(--ac)}.minfo span{display:block;color:var(--mu);font-size:11px}
+.badge{padding:4px 10px;border-radius:20px;border:1px solid var(--ln);font-weight:800;font-size:11px}
+#adminBadge{color:var(--ok);border-color:var(--ok)}
+#list{overflow:auto;background:var(--pn);border-right:1px solid var(--ln);padding:8px;display:flex;flex-direction:column;gap:6px}
+#list button.btn{text-align:left;flex:none}
+#list button.btn small{display:block;color:var(--mu);font-weight:500;font-size:11px}
+#list button.btn.sel{border-color:var(--ac);background:#0b3a4d;box-shadow:inset 4px 0 0 var(--ac)}
+#view{position:relative;min-height:0;overflow:hidden;background:#0a101d}
+#view canvas{display:block;touch-action:none}
+#load{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;color:var(--mu)}
+#hud{position:absolute;left:10px;bottom:8px;right:10px;font:11px ui-monospace,Consolas,monospace;color:#a5f3fc;pointer-events:none;text-shadow:0 1px 3px #000}
+#camReset{position:absolute;right:10px;top:10px;padding:6px 10px}
+aside{overflow:auto;background:var(--pn);border-left:1px solid var(--ln);padding:10px}
+section{border:1px solid var(--ln);border-radius:12px;padding:10px;margin-bottom:10px;background:#0b1120}
+section h2{font-size:11px;letter-spacing:1.5px;color:var(--mu);margin-bottom:8px;text-transform:uppercase}
+.row{display:grid;gap:6px;margin-bottom:8px;grid-template-columns:1fr 1fr}
+.row.three{grid-template-columns:repeat(3,1fr)}
+input[type=range]{width:100%;accent-color:var(--ac);height:24px}
+.mono{font-family:ui-monospace,Consolas,monospace}
+.cnt{border-radius:8px;padding:6px;text-align:center;border:1px solid var(--ln)}.cnt b{display:block;font-size:24px;font-family:ui-monospace,Consolas,monospace}
+#log{height:120px;overflow:auto;background:#030712;border-radius:8px;padding:6px;font:11px ui-monospace,Consolas,monospace;color:#86efac}
+#log .e{color:#fca5a5}#log .w{color:#fcd34d}
+.ax label{display:flex;justify-content:space-between;font-size:12px}
+#vis{width:100%;aspect-ratio:8/5;display:block;border-radius:8px;background:#000}
+.sw{display:flex;justify-content:space-between;align-items:center;padding:4px 0;cursor:pointer}
+.sw input{width:18px;height:18px;accent-color:var(--ok)}
+.io{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-bottom:8px}
+.led{border:1px solid var(--ln);border-radius:7px;padding:5px 2px;text-align:center;font-size:10px;background:#0b1120}
+.led i{display:block;width:12px;height:12px;border-radius:50%;margin:0 auto 3px;background:#27344f}
+.led.on i{background:var(--ok);box-shadow:0 0 9px var(--ok)}
+button.led{cursor:pointer;color:var(--tx)}button.led.on i{background:var(--wn);box-shadow:0 0 9px var(--wn)}
+.note{color:var(--mu);font-size:11px}
+@media (max-width:900px){
+ #app{display:flex;flex-direction:column;height:auto;min-height:100%}
+ #list{flex-direction:row;border-right:0;border-bottom:1px solid var(--ln)}
+ #list button.btn{min-width:165px}
+ #view{height:56vh;flex:none}
+ aside{border-left:0;overflow:visible}
+ .minfo{min-width:100%;order:3}
+}
+.flag{width:34px;height:23px;border-radius:3px;box-shadow:0 2px 8px rgba(0,0,0,.5);vertical-align:middle;flex:none}
+header{background:linear-gradient(180deg,#13203a,#0b1424);border-bottom:2px solid #c9a227;box-shadow:0 6px 20px rgba(0,0,0,.35);position:relative;z-index:2}
+.logo{display:flex;align-items:center;gap:10px}
+.brand{font-size:15px}.brand b{color:#e8c25a}.brand small{color:#e8c25a;opacity:.85;letter-spacing:.3px}
+.minfo strong{color:#fff;font-size:16px}
+section{background:linear-gradient(180deg,#101a2e,#0a101e);box-shadow:0 8px 20px rgba(0,0,0,.25)}
+section h2{color:#e8c25a;border-bottom:1px solid #2a3a5c;padding-bottom:6px}
+#list button.btn.sel{border-color:#e8c25a;background:linear-gradient(90deg,#3a1d22,#14213a);box-shadow:inset 4px 0 0 #da251d}
+.card{border-color:rgba(232,194,90,.55)}.card .flag{width:66px;height:44px;margin-bottom:12px}
+.card h1{color:#f3d57a}
+#loginBtn{background:linear-gradient(90deg,#b91c1c,#da251d)}
+#spin{position:absolute;right:10px;top:54px;padding:6px 10px}#spin.on{border-color:#e8c25a;color:#f3d57a}
+[hidden]{display:none!important}
+.wide{width:100%;margin-bottom:6px}
+#guide{border:1px solid #e8c25a;border-radius:8px;padding:8px;margin-bottom:8px;color:#f3d57a;font-weight:700}
+select,input[type=number]{background:#0a1020;border:1px solid var(--ln);border-radius:6px;padding:5px;color:var(--tx);width:100%;min-width:0}
+.sw select{width:90px}
+.jr{display:grid;grid-template-columns:52px 1fr 52px;gap:6px;margin-bottom:6px;align-items:center;text-align:center}.jr span{display:block;font-size:11px;color:var(--mu)}
+.jr button.btn{font-size:18px;min-height:40px}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0;font-size:11px;color:var(--mu)}
+#prog{max-height:170px;overflow:auto;background:#030712;border-radius:8px;margin:6px 0}
+.ln{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid #16213a;padding:6px;font:11px ui-monospace,Consolas,monospace;color:var(--tx)}
+button.ln{cursor:pointer}.ln.sel{background:#3a1d22;color:#f3d57a}
+#progSrc{font-weight:800;color:var(--ac)}
+#course{position:fixed;inset:0;z-index:50;background:#070d1a;display:grid;grid-template-columns:260px minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr)}
+#cHead{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:2px solid #c9a227}
+#cTrack{width:100%;height:8px;background:#1b2740;border-radius:8px;overflow:hidden}#cBar{height:100%;background:linear-gradient(90deg,#da251d,#e8c25a)}
+#cTabs{grid-column:1/-1;display:flex;gap:6px;overflow-x:auto;padding:8px 16px}#cTabs .btn{flex:none}
+#cMenu{display:flex;flex-direction:column;gap:6px;overflow:auto;padding:8px 16px}#cMenu .btn{text-align:left;flex:none}
+#course .btn.sel{border-color:#e8c25a;background:#3a1d22}
+#cBody{overflow:auto;padding:12px 20px 60px;font-size:15px;line-height:1.65}
+#cBody>*{max-width:720px}#cBody h3{color:#f3d57a;margin-bottom:10px}#cBody p{margin-bottom:8px}
+fieldset{border:1px solid var(--ln);border-radius:8px;padding:8px 10px;margin-bottom:10px}
+.opt{display:flex;gap:8px;padding:5px 0;cursor:pointer}
+@media (max-width:900px){#course{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto minmax(0,1fr)}#cMenu{flex-direction:row;overflow-x:auto}}
+</style>
+</head>
+<body>
+
+<div id="login" role="dialog" aria-modal="true" aria-label="Đăng nhập Admin">
+  <div class="card" id="card">
+    <svg class="flag" viewBox="0 0 30 20" role="img" aria-label="Cờ Việt Nam"><rect width="30" height="20" fill="#da251d"/><path fill="#ff0" d="M15 4L16.347 8.146H20.706L17.180 10.708L18.527 14.854L15 12.292L11.473 14.854L12.820 10.708L9.294 8.146H13.653Z"/></svg>
+    <h1>VŨ HUY TÙNG AUTOMATION</h1>
+    <p>Tự động hóa Việt Nam · Đăng nhập Admin</p>
+    <input id="pw" type="password" inputmode="numeric" autocomplete="off" placeholder="••••••" aria-label="Mật khẩu">
+    <button class="btn" id="loginBtn">ĐĂNG NHẬP</button>
+    <div id="msg" aria-live="assertive"></div>
+  </div>
+</div>
+
+<div id="app" inert>
+  <header>
+    <div class="logo"><svg class="flag" viewBox="0 0 30 20" role="img" aria-label="Cờ Việt Nam"><rect width="30" height="20" fill="#da251d"/><path fill="#ff0" d="M15 4L16.347 8.146H20.706L17.180 10.708L18.527 14.854L15 12.292L11.473 14.854L12.820 10.708L9.294 8.146H13.653Z"/></svg><div class="brand">VŨ HUY TÙNG <b>AUTOMATION</b><small>VIỆT NAM · 3D Factory & Robotics Simulator</small></div></div>
+    <div class="minfo"><strong id="mName"></strong><span id="mMeta"></span></div>
+    <span class="badge" id="state">STOP</span>
+    <span class="badge" id="adminBadge">ADMIN: OK</span>
+    <button class="btn" id="bCourse">🎓 Khóa học</button>
+    <button class="btn" id="lockBtn">🔒 Khóa / Đăng xuất</button>
+  </header>
+  <nav id="list"></nav>
+  <main id="view">
+    <div id="load">Đang tải thư viện 3D (Three.js)…<br>Bảng PLC vẫn dùng được trong lúc chờ.</div>
+    <button class="btn" id="camReset">⟳ Góc nhìn</button>
+    <button class="btn" id="spin">◎ Xoay 360°</button>
+    <div id="hud"></div>
+  </main>
+  <aside>
+    <section>
+      <h2>Điều khiển PLC</h2>
+      <div id="guide"></div>
+      <div class="row three"><button class="btn" id="bServo">SERVO</button><button class="btn" id="bHome">⌂ HOME</button><button class="btn" id="bMode">TEACH</button></div>
+      <div class="note mono" style="margin-bottom:8px">Modbus TCP 192.168.1.100:502 · <span style="color:var(--wn)">MÔ PHỎNG</span></div>
+      <div class="row"><button class="btn go" id="bStart">▶ START</button><button class="btn stop" id="bStop">■ STOP</button></div>
+      <div class="row"><button class="btn rst" id="bReset">↺ RESET</button><button class="btn es" id="bEstop">E-STOP</button></div>
+      <label>Tốc độ: <b id="spdV">100%</b><input type="range" id="spd" min="10" max="200" value="100" step="5"></label>
+      <div class="row" style="margin-top:6px">
+        <div class="cnt" style="color:var(--ok)">OK<b id="cOK">0</b></div>
+        <div class="cnt" style="color:var(--ng)">NG<b id="cNG">0</b></div>
+      </div>
+      <div id="log"></div>
+    </section>
+    <section>
+      <h2>Tay dạy (Teach Pendant)</h2>
+      <button class="btn wide" id="jogSys"></button>
+      <label class="sw">Bước Jog<select id="inc"><option value="0.5">0.5</option><option value="1">1</option><option value="5">5</option><option value="10" selected>10</option><option value="50">50</option></select></label>
+      <div id="axes"></div>
+      <button class="btn wide" id="toolBtn">TOOL</button>
+    </section>
+    <section>
+      <h2>Chương trình (<span id="nPt">0</span>)</h2>
+      <div id="progSrc"></div>
+      <div id="prog"></div>
+      <div id="pointBox">
+        <div class="form">
+          <label>Kiểu<select id="pType"><option>MOVJ</option><option>MOVL</option></select></label>
+          <label>Tốc độ %<input id="pSpd" type="number" value="100" min="5" max="100"></label>
+          <label>Công cụ<select id="pTool"><option value="">Giữ</option><option value="on">ON / Kẹp</option><option value="off">OFF / Nhả</option></select></label>
+          <label>Chờ (s)<input id="pWait" type="number" value="0" min="0" max="10" step="0.1"></label>
+        </div>
+        <div class="row"><button class="btn go" id="bTeach">＋ Lấy điểm</button><button class="btn" id="bMod">Ghi đè điểm</button></div>
+        <div class="row"><button class="btn" id="bStep">⏭ STEP</button><button class="btn" id="bDel">Xóa điểm</button></div>
+      </div>
+      <div id="visionBox"><button class="btn wide" id="vH">1. Lưu cao độ camera</button><button class="btn wide" id="vG">2. Chụp mẫu chuẩn</button><button class="btn wide" id="vE">3. Lưu hành trình gạt</button></div>
+      <div class="row"><button class="btn" id="bSave">💾 Lưu</button><button class="btn" id="bOpen">📂 Mở bản lưu</button></div>
+      <div class="row"><button class="btn rst" id="bSample">Nạp mẫu</button><button class="btn stop" id="bClr">🗑 Xóa chương trình</button></div>
+    </section>
+    <section>
+      <h2>Vision & Sensor</h2>
+      <canvas id="vis" width="640" height="400"></canvas>
+      <label class="sw">Camera vision (DI6)<input type="checkbox" id="sCam" checked></label>
+      <label class="sw">Cảm biến phôi / lực (DI4)<input type="checkbox" id="sPart" checked></label>
+      <label class="sw">Cảm biến cửa an toàn (DI5)<input type="checkbox" id="sDoor" checked></label>
+      <label class="sw" id="humanRow">Có người trong vùng Cobot<input type="checkbox" id="sHuman"></label>
+    </section>
+    <section>
+      <h2>I/O Monitor</h2>
+      <div class="note">Input</div><div class="io" id="di"></div>
+      <div class="note">Output</div><div class="io" id="do"></div>
+    </section>
+  </aside>
+  <div id="course" hidden role="dialog" aria-label="Khóa học">
+    <div id="cHead"><strong id="cTitle"></strong><button class="btn" id="cClose">✕ Đóng</button><div id="cTrack"><div id="cBar"></div></div></div>
+    <div id="cTabs"></div><div id="cMenu"></div><div id="cBody"></div>
+  </div>
+</div>
+
+<!-- 1) ĐĂNG NHẬP: độc lập hoàn toàn, chạy trước mọi thư viện ngoài -->
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i)};
+  var login=$('login'),app=$('app'),pw=$('pw'),msg=$('msg'),card=$('card'),timer;
+  window.VHT_AUTH={ok:false};
+  function submit(){
+    if(window.VHT_AUTH.ok)return;
+    if(pw.value==='862011'){
+      window.VHT_AUTH.ok=true;
+      msg.style.color='#22c55e';msg.textContent='OK — Đăng nhập thành công';
+      timer=setTimeout(function(){login.classList.add('hide');app.removeAttribute('inert');pw.value='';pw.blur();
+        document.dispatchEvent(new Event('vht-login'));},500);
+    }else{
+      msg.style.color='#ef4444';msg.textContent='NG (Sai mật khẩu)';
+      card.classList.remove('shake');void card.offsetWidth;card.classList.add('shake');
+      pw.select();
+    }
+  }
+  $('loginBtn').addEventListener('click',submit);
+  pw.addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.isComposing){e.preventDefault();submit();}});
+  $('lockBtn').addEventListener('click',function(){
+    clearTimeout(timer);window.VHT_AUTH.ok=false;app.setAttribute('inert','');
+    msg.textContent='';login.classList.remove('hide');
+    document.dispatchEvent(new Event('vht-lock'));
+    setTimeout(function(){pw.focus()},50);
+  });
+  pw.focus();
+})();
+</script>
+
+<!-- 2) LOGIC PLC + CHUYỂN ĐỘNG: không phụ thuộc Three.js -->
+<script>
+(function(){
+'use strict';
+var $=function(i){return document.getElementById(i)};
+var D2R=Math.PI/180;
+function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
+function copy(o){return Object.assign({},o)}
+
+/* ---------- Động học ---------- */
+var ARM={robot6:{H:1.2,L1:2.0,L2:1.8,L3:0.8,tx:2.4,tz:1.4},cobot:{H:1.0,L1:1.9,L2:1.7,L3:0.6,tx:2.1,tz:1.3}};
+function rx(v,a){var c=Math.cos(a),s=Math.sin(a);return[v[0],c*v[1]-s*v[2],s*v[1]+c*v[2]]}
+function ry(v,a){var c=Math.cos(a),s=Math.sin(a);return[c*v[0]+s*v[2],v[1],-s*v[0]+c*v[2]]}
+function armTool(d,j){
+  function upper(v){return ry(rx(v,j.J2*D2R),j.J1*D2R)}
+  function fore(v){return upper(rx(v,j.J3*D2R))}
+  function wrist(v){return fore(ry(rx(v,j.J5*D2R),j.J4*D2R))}
+  var a=upper([0,d.L1,0]),b=fore([0,d.L2,0]),c=wrist([0,d.L3,0]);
+  return{x:a[0]+b[0]+c[0],y:d.H+a[1]+b[1]+c[1],z:a[2]+b[2]+c[2]};
+}
+function armIK(d,x,y,z){
+  var r=Math.hypot(x,z),h=y+d.L3-d.H,q=r*r+h*h;
+  var j3=Math.acos(clamp((q-d.L1*d.L1-d.L2*d.L2)/(2*d.L1*d.L2),-1,1));
+  var j2=Math.atan2(r,h)-Math.atan2(d.L2*Math.sin(j3),d.L1+d.L2*Math.cos(j3));
+  var j1=Math.atan2(x,z)/D2R;
+  return{J1:j1,J2:j2/D2R,J3:j3/D2R,J4:0,J5:180-(j2+j3)/D2R,J6:-j1};
+}
+var SC={L1:2.0,L2:1.6,tx:2.2,tz:1.8};
+function scTool(j){var a=j.J1*D2R,b=(j.J1+j.J2)*D2R;return{x:SC.L1*Math.sin(a)+SC.L2*Math.sin(b),y:2.0-j.Z*0.008,z:SC.L1*Math.cos(a)+SC.L2*Math.cos(b)}}
+function scIK(x,y,z){
+  var b=Math.acos(clamp((x*x+z*z-SC.L1*SC.L1-SC.L2*SC.L2)/(2*SC.L1*SC.L2),-1,1));
+  var a=Math.atan2(x,z)-Math.atan2(SC.L2*Math.sin(b),SC.L1+SC.L2*Math.cos(b));
+  return{J1:a/D2R,J2:b/D2R,Z:(2.0-y)/0.008,R:-(a+b)/D2R};
+}
+
+/* ---------- Chữ vẽ bằng nét (lưới 4x6) ---------- */
+var G={V:['0,6 2,0 4,6'],U:['0,6 0,1.2 1,0 3,0 4,1.2 4,6'],H:['0,0 0,6','4,0 4,6','0,3 4,3'],Y:['0,6 2,3 4,6','2,3 2,0'],
+T:['0,6 4,6','2,6 2,0'],N:['0,0 0,6 4,0 4,6'],G:['4,5 3,6 1,6 0,5 0,1 1,0 3,0 4,1 4,3 2.3,3'],
+A:['0,0 2,6 4,0','0.8,2.4 3.2,2.4'],O:['1,0 0,1 0,5 1,6 3,6 4,5 4,1 3,0 1,0'],M:['0,0 0,6 2,2.5 4,6 4,0'],I:['1,6 3,6','2,6 2,0','1,0 3,0']};
+G['Ũ']=G.U.concat(['0.6,7 1.4,7.7 2.6,7 3.4,7.7']);
+G['Ù']=G.U.concat(['1.3,8 2.7,6.9']);
+function textStrokes(t,s,cx,y){
+  var chars=Array.from(t.normalize('NFC')),w=0,out=[];
+  chars.forEach(function(c){w+=c===' '?3:5.4});w-=1.4;
+  var x=cx-w*s/2;
+  chars.forEach(function(c){
+    if(c===' '){x+=3*s;return}
+    G[c].forEach(function(line){out.push(line.split(' ').map(function(p){var a=p.split(',');return[x+a[0]*s,y+a[1]*s]}))});
+    x+=5.4*s;
+  });
+  return out;
+}
+function rect(x0,y0,x1,y1){return[[x0,y0],[x1,y0],[x1,y1],[x0,y1],[x0,y0]]}
+function circle(cx,cy,r,n){var p=[];for(var i=0;i<=n;i++){var a=i/n*Math.PI*2;p.push([cx+r*Math.cos(a),cy+r*Math.sin(a)])}return p}
+/* Sinh chương trình chạy theo đường nét: nhấc, tới điểm đầu, hạ, vẽ */
+function pathProgram(strokes,up,down,tool){
+  var st=[{to:{Z:up},fn:function(){S.trail=[];S.trailVer++;S.do[0]=S.do[1]=false}}];
+  if(tool===1)st.push({to:{},fn:function(){S.do[1]=true}});
+  strokes.forEach(function(line){
+    st.push({to:{Z:up}});
+    st.push({to:{X:line[0][0],Y:line[0][1]},vk:2});
+    st.push({to:{Z:down},vk:2,fn:function(){S.do[tool===1?2:0]=true}});
+    for(var i=1;i<line.length;i++)st.push({to:{X:line[i][0],Y:line[i][1]},pen:true});
+    st.push({to:{},fn:function(){S.do[tool===1?2:0]=false;S.penLast=null}});
+  });
+  st.push({to:{Z:up}});
+  st.push({to:copy(S.home),wait:1.5,fn:function(){S.do[0]=S.do[1]=S.do[2]=false;count(true)}});
+  return st;
+}
+
+function ax(k,label,min,max,unit,home,v){return{k:k,label:label,min:min,max:max,unit:unit,home:home,v:v}}
+function armAxes(){return[ax('J1','J1 Đế xoay',-180,180,'°',0,90),ax('J2','J2 Vai',-90,110,'°',0,60),ax('J3','J3 Khuỷu',-60,160,'°',90,80),
+  ax('J4','J4 Xoay cẳng tay',-180,180,'°',0,120),ax('J5','J5 Cổ tay',-135,135,'°',90,100),ax('J6','J6 Mặt bích',-360,360,'°',0,180)]}
+/* ---------- 8 MÁY ---------- */
+var DRAW={glue:{do:0,z:[68,80],up:45,down:75},cnc:{do:1,z:[115,125],up:95,down:122},laser:{do:2,z:[20,30],up:25,down:25}};
+function isPick(id){return id==='scara'||id==='robot6'||id==='cobot'}
+function mdef(id,name,brand,type,view,axes,extra){return Object.assign({id:id,name:name,brand:brand,type:type,view:view,axes:axes},extra||{})}
+function scSlot(side,i){return{x:side*SC.tx+((i%3)-1)*0.45,z:SC.tz+(Math.floor(i/3)-0.5)*0.45,y:0.83,held:false}}
+function armSlot(d){return function(side,i){return{x:side*d.tx+((i%3)-1)*0.5,z:d.tz+(Math.floor(i/3)-0.5)*0.5,y:1.18,held:false}}}
+function partsInit(slot,y){return function(){S.parts=[0,1,2,3,4,5].map(function(i){return slot(-1,i)});S.baseY=y}}
+function armDef(id,name,brand,type){
+  var d=ARM[id],slot=armSlot(d);
+  return mdef(id,name,brand,type,[6.8,4.8,9.6,0,1.7,0],armAxes(),{slot:slot,top:0,hi:0.7,init:partsInit(slot,1.18),
+    ik:function(x,y,z){return armIK(d,x,y,z)},fk:function(j){return armTool(d,j)},after:function(){gripPhysics(armTool(d,S.j),0)}});
+}
+var MACHINES=[
+mdef('glue','Máy Bôi Keo 3 Trục XYZ','Allegro / Inovance','Tự động',[2.6,6.4,8,0,1.4,0],
+ [ax('X','Trục X',0,600,'mm',0,260),ax('Y','Trục Y',0,400,'mm',0,260),ax('Z','Trục Z (hạ kim)',0,80,'mm',0,200)]),
+mdef('scara','Robot SCARA 4 Trục','Epson / Yamaha','Robot',[5.2,5,8.4,0,1.2,0.3],
+ [ax('J1','J1 Vai',-140,140,'°',0,110),ax('J2','J2 Khuỷu',-150,150,'°',90,160),ax('Z','Z Trục vít',0,150,'mm',0,220),ax('R','R Xoay đầu',-180,180,'°',0,240)],
+ {slot:scSlot,top:0.08,hi:0.7,init:partsInit(scSlot,0.83),ik:scIK,fk:scTool,after:function(){gripPhysics(scTool(S.j),0.08)}}),
+armDef('robot6','Robot 6 Trục Công Nghiệp','FANUC / KUKA / ABB','Robot'),
+mdef('vision','Trạm Vision & Băng Tải','Keyence / Cognex','Tự động',[4.2,4.6,8.6,0,1.3,-0.3],
+ [ax('B','Băng tải (xung)',0,1000,'mm',0,250),ax('C','Xi-lanh gạt',0,100,'%',0,260),ax('H','Cao độ camera',0,100,'mm',50,60)],
+ {init:function(){S.data={pcbs:[],gap:9,flash:0,last:null,lastB:S.j.B||0};if(!S.rec)S.rec={h:null,gold:false,eject:null}},
+  after:function(){var d=S.data;if(S.run)return;var dx=(S.j.B-d.lastB)/100;d.lastB=S.j.B;d.pcbs.forEach(function(p){if(p.push<1)p.x=clamp(p.x+dx,-4,4)})}}),
+mdef('cnc','Máy Phay CNC 3 Trục','Haas / Fanuc','Tự động',[4.6,5.4,8.2,0,1.7,0],
+ [ax('X','Trục X',0,400,'mm',0,140),ax('Y','Trục Y',0,300,'mm',0,140),ax('Z','Trục Z (ăn dao)',0,125,'mm',0,160)]),
+mdef('press','Máy Ép Thủy Lực Tự Động','Komatsu / Schuler','Tự động',[5.6,4.8,10,0,2.6,0],
+ [ax('F','Cấp phôi',0,100,'%',0,90),ax('P','Hành trình ép',0,250,'mm',0,150),ax('E','Đẩy thành phẩm',0,100,'%',0,90)],
+ {init:function(){S.data={formed:false,bad:false,done:false}}}),
+mdef('laser','Máy Laser Khắc Công Nghiệp','Markem / Bystronic','Bán tự động',[3.8,4.6,6.8,0,1.6,0],
+ [ax('X','Galvo X',-100,100,'mm',0,110),ax('Y','Galvo Y',-60,60,'mm',0,110),ax('Z','Tiêu cự Z',0,50,'mm',0,50)]),
+armDef('cobot','Cobot Cộng Tác 6 Trục','Universal Robots UR10e','Cobot bán tự động')
+];
+function gripPhysics(tool,offset){
+  var P=S.parts,held=P.find(function(p){return p.held});
+  if(S.do[0]&&!held){
+    held=P.find(function(p){return Math.hypot(p.x-tool.x,p.z-tool.z)<0.25&&Math.abs(p.y+offset-tool.y)<0.22});
+    if(held)held.held=true;
+  }
+  if(held){
+    if(S.do[0]){held.x=tool.x;held.y=tool.y-offset;held.z=tool.z}
+    else{held.held=false;held.y=S.baseY;var sp=S.def.id==='scara'?SC:ARM[S.def.id];
+      count(Math.abs(Math.abs(held.x)-sp.tx)<0.85&&Math.abs(held.z-sp.tz)<0.65&&Math.abs(tool.y-offset-S.baseY)<0.3)}
+  }
+}
+
+/* ---------- Chương trình mẫu (mỗi máy đúng 1) ---------- */
+function mkPoint(pos,tool,type,spd,wait){return{pos:copy(pos),tool:tool||'',type:type||'MOVJ',spd:spd||100,wait:wait||0}}
+function sample(m){
+  var out=[],id=m.id;
+  if(DRAW[id]){
+    var c=DRAW[id],s;
+    if(id==='glue')s=[rect(15,110,585,300)].concat(textStrokes('VŨ HUY TÙNG',10.5,300,165));
+    else if(id==='cnc'){s=[[[90,60],[310,60],[340,90],[340,210],[310,240],[90,240],[60,210],[60,90],[90,60]],circle(200,150,62,24)];
+      [[105,100],[295,100],[295,200],[105,200]].forEach(function(q){s.push(circle(q[0],q[1],15,12))})}
+    else s=[rect(-95,-48,95,50)].concat(textStrokes('VHT',6,0,2),textStrokes('AUTOMATION',3.2,0,-34));
+    s.forEach(function(line){
+      var P=function(q,z){return{X:q[0],Y:q[1],Z:z}},first=line[0],last=line[line.length-1];
+      out.push(mkPoint(P(first,c.up),id==='cnc'?'on':'off'));
+      out.push(mkPoint(P(first,c.down),'on','MOVL'));
+      for(var i=1;i<line.length;i++)out.push(mkPoint(P(line[i],c.down),'','MOVL'));
+      if(id==='cnc')out.push(mkPoint(P(last,c.up),'','MOVL'));else{out.push(mkPoint(P(last,c.down),'off','MOVL'));out.push(mkPoint(P(last,c.up)))}
+    });
+    out.push(mkPoint({X:0,Y:0,Z:id==='laser'?25:0},'off'));
+  }else if(isPick(id)){
+    [1,-1].forEach(function(dir){for(var i=0;i<6;i++){
+      var a=m.slot(-dir,i),b=m.slot(dir,i),at=function(p,h){return m.ik(p.x,a.y+h,p.z)};
+      out.push(mkPoint(at(a,m.hi),'off'),mkPoint(at(a,m.top),'on','MOVL',60,0.3),mkPoint(at(a,m.hi),'','MOVL',60),
+        mkPoint(at(b,m.hi)),mkPoint(at(b,m.top),'off','MOVL',60,0.3),mkPoint(at(b,m.hi),'','MOVL',60));
+    }});
+  }else if(id==='press'){
+    [[0,0,0,0],[100,0,0,.3],[100,180,0,0],[100,250,0,.8],[100,0,0,0],[100,0,100,.6],[0,0,100,0],[0,0,0,0]].forEach(function(a,i){
+      out.push(mkPoint({F:a[0],P:a[1],E:a[2]},'','MOVL',i===3?35:100,a[3]))});
+  }
+  return out;
+}
+
+/* ---------- Trạng thái ---------- */
+var S={def:null,j:{},tgt:{},home:{},run:false,estop:false,servo:false,homed:false,mode:'TEACH',homing:false,speed:1,ok:0,ng:0,
+  prog:[],progSrc:'blank',sel:-1,pc:0,mv:null,single:false,rec:null,penLast:null,drawPos:null,trail:[],trailVer:0,parts:[],data:{},
+  do:[false,false,false,false,false,false,false,false],di:[],sens:{cam:true,part:true,door:true,human:false},pulse:0,blocked:false,ver:0,jogMode:'joint'};
+var DONE={}; /* thực hành đã đạt theo máy */
+function store(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem('vht_'+k));localStorage.setItem('vht_'+k,JSON.stringify(v));return true}catch(e){return null}}
+DONE=store('done')||{};
+function mark(k){var m=DONE[S.def.id]||(DONE[S.def.id]={});if(!m[k]){m[k]=1;store('done',DONE);log('🎓 Đạt thực hành: '+{servo:'Bật servo',home:'Về gốc',prog:'Tự lập chương trình',auto:'Chạy AUTO bằng chương trình tự dạy'}[k])}}
+function log(m,c){
+  var el=$('log'),d=document.createElement('div');d.className=c||'';
+  d.textContent='['+new Date().toLocaleTimeString('vi-VN',{hour12:false})+'] '+m;
+  el.appendChild(d);while(el.children.length>80)el.removeChild(el.firstChild);el.scrollTop=el.scrollHeight;
+}
+function count(good){if(!S.run&&!S.single)return;if(good){S.ok++;if(S.progSrc==='user'&&S.run)mark('auto')}else S.ng++;S.pulse=0.5}
+function toolSet(on){
+  var id=S.def.id;
+  if(DRAW[id])S.do[DRAW[id].do]=on;else if(isPick(id))S.do[0]=on;
+}
+function toolOn(){var id=S.def.id;return DRAW[id]?S.do[DRAW[id].do]:S.do[0]}
+function halt(){S.run=false;S.single=false;S.homing=false;S.mv=null;S.tgt=copy(S.j)}
+
+function select(id){
+  var m=MACHINES.find(function(x){return x.id===id});if(!m)return;
+  halt();S.def=m;S.j={};S.home={};
+  m.axes.forEach(function(a){a.v=a.v||100;S.home[a.k]=a.home;S.j[a.k]=Math.round(a.home+(a.max-a.home)*0.3)});
+  if(id==='vision')S.j.C=0;
+  if(id==='press'){S.j.F=0;S.j.P=0;S.j.E=0}
+  S.tgt=copy(S.j);S.servo=false;S.homed=false;S.mode='TEACH';S.estop=false;S.prog=[];S.progSrc='blank';S.sel=-1;S.pc=0;S.rec=null;
+  S.trail=[];S.trailVer++;S.parts=[];S.data={};S.ok=0;S.ng=0;S.do.fill(false);S.blocked=false;S.penLast=null;S.jogMode='joint';
+  if(m.init)m.init();
+  S.ver++;
+  $('mName').textContent=m.name;$('mMeta').textContent=m.axes.length+' trục · Hãng: '+m.brand+' · '+m.type;
+  $('humanRow').style.display=id==='cobot'?'':'none';$('sHuman').checked=S.sens.human=false;
+  Array.prototype.forEach.call($('list').children,function(b){b.classList.toggle('sel',b.dataset.id===id)});
+  buildJog();renderProg();
+  log('Máy mới: '+m.name+' — chưa có chương trình, chưa về gốc');
+}
+
+/* ---------- Jog ---------- */
+function canJog(){
+  if(S.estop){log('Đang E-STOP: bấm RESET','e');return false}
+  if(!S.servo){log('Chưa bật SERVO','w');return false}
+  if(S.run||S.mode!=='TEACH'){log('Chỉ Jog ở chế độ TEACH khi máy dừng','w');return false}
+  return true;
+}
+function inLimit(j){return S.def.axes.every(function(a){return j[a.k]===undefined||(j[a.k]>=a.min-0.01&&j[a.k]<=a.max+0.01)})}
+function cartIK(p){
+  var j=S.def.ik(p.x,p.y,p.z),q=S.def.fk(j);
+  return inLimit(j)&&Math.hypot(q.x-p.x,q.y-p.y,q.z-p.z)<0.02?j:null;
+}
+function jog(key,dir){
+  if(!canJog())return;
+  var inc=+$('inc').value,busy=S.homing||S.mv;if(busy)return;
+  if(S.jogMode==='xyz'){
+    var p=S.def.fk(S.tgt);p[key]+=dir*inc/100;
+    var j=cartIK(p);if(!j){log('Ngoài tầm với / quá giới hạn trục','w');return}
+    Object.assign(S.tgt,j);
+  }else{
+    var a=S.def.axes.find(function(x){return x.k===key});
+    S.tgt[key]=clamp(Math.round((S.tgt[key]+dir*inc)*10)/10,a.min,a.max);
+  }
+}
+function buildJog(){
+  var box=$('axes');box.innerHTML='';var m=S.def,xyz=S.jogMode==='xyz';
+  $('jogSys').style.display=m.ik?'':'none';
+  $('jogSys').textContent=xyz?'Hệ tọa độ: XYZ (đầu công cụ thẳng đứng)':'Hệ tọa độ: KHỚP (Joint)';
+  var keys=xyz?[{k:'x',label:'X'},{k:'y',label:'Y (cao)'},{k:'z',label:'Z (xa/gần)'}]:m.axes;
+  keys.forEach(function(a){
+    var w=document.createElement('div');w.className='jr';
+    w.innerHTML='<button class="btn" aria-label="'+a.label+' trừ">−</button><div><span>'+a.label+'</span><b class="mono"></b></div><button class="btn" aria-label="'+a.label+' cộng">+</button>';
+    var b=w.querySelectorAll('button');b[0].onclick=function(){jog(a.k,-1)};b[1].onclick=function(){jog(a.k,1)};
+    w.dataset.k=a.k;box.appendChild(w);
+  });
+  $('toolBtn').style.display=(DRAW[m.id]||isPick(m.id))?'':'none';
+  $('pointBox').style.display=m.id==='vision'?'none':'';
+  $('visionBox').style.display=m.id==='vision'?'':'none';
+}
+
+/* ---------- Chương trình ---------- */
+var TOOLTXT={glue:['VAN KEO ON','VAN KEO OFF'],cnc:['SPINDLE ON','SPINDLE OFF'],laser:['LASER ON','LASER OFF'],scara:['HÚT ON','HÚT OFF'],robot6:['KẸP','NHẢ'],cobot:['KẸP','NHẢ']};
+function posText(p){return S.def.axes.map(function(a){return a.k+' '+Math.round(p[a.k])}).join(' · ')}
+function renderProg(){
+  var el=$('prog'),m=S.def;el.innerHTML='';
+  $('nPt').textContent=S.prog.length;
+  $('progSrc').textContent=S.progSrc==='sample'?'Chương trình MẪU':S.progSrc==='user'?'Chương trình TỰ DẠY':'CHƯƠNG TRÌNH TRỐNG';
+  if(m.id==='vision'){
+    var r=S.rec;
+    el.innerHTML=['1. Cao độ camera: '+(r.h===null?'chưa lưu':r.h+' mm'),'2. Mẫu chuẩn (Golden): '+(r.gold?'đã chụp':'chưa chụp'),'3. Hành trình gạt NG: '+(r.eject===null?'chưa lưu':r.eject+' %')].map(function(t){return'<div class="ln">'+t+'</div>'}).join('');
+    return;
+  }
+  if(!S.prog.length){el.innerHTML='<div class="note" style="padding:8px">Trống. Jog tới vị trí rồi bấm “Lấy điểm”.</div>';return}
+  S.prog.forEach(function(p,i){
+    var d=document.createElement('button');d.className='ln'+(i===S.sel?' sel':'');
+    d.textContent='P'+(i+1)+' '+p.type+' '+p.spd+'% | '+posText(p.pos)+(p.tool?' | '+TOOLTXT[m.id][p.tool==='on'?0:1]:'')+(p.wait?' | chờ '+p.wait+'s':'');
+    d.onclick=function(){S.sel=i;S.pc=i;$('pType').value=p.type;$('pSpd').value=p.spd;$('pTool').value=p.tool;$('pWait').value=p.wait;renderProg()};
+    el.appendChild(d);
+  });
+}
+function form(){return{type:$('pType').value,spd:clamp(+$('pSpd').value||100,5,100),tool:(DRAW[S.def.id]||isPick(S.def.id))?$('pTool').value:'',wait:clamp(+$('pWait').value||0,0,10)}}
+function editable(){if(S.run||S.mv){log('Dừng máy trước khi sửa chương trình','w');return false}return true}
+function changed(){S.progSrc=S.prog.length?'user':'blank';S.pc=0;renderProg();if(S.prog.length>=(S.def.id==='press'?6:4))mark('prog')}
+function teach(replace){
+  if(!editable())return;
+  if(S.mode!=='TEACH'){log('Chuyển sang TEACH để lấy điểm','w');return}
+  if(!S.homed){log('Phải về gốc (HOME) trước khi lấy điểm','e');return}
+  if(!S.def.axes.every(function(a){return Math.abs(S.j[a.k]-S.tgt[a.k])<0.01})){log('Chờ trục đứng yên rồi mới lấy điểm','w');return}
+  var f=form(),p=mkPoint(S.j,f.tool,f.type,f.spd,f.wait);
+  if(replace){if(S.sel<0){log('Chọn điểm cần ghi đè','w');return}S.prog[S.sel]=p;log('Ghi đè P'+(S.sel+1))}
+  else{S.sel=S.sel<0?S.prog.length:S.sel+1;S.prog.splice(S.sel,0,p);log('Lấy điểm P'+(S.sel+1))}
+  changed();
+}
+
+/* ---------- Thực thi ---------- */
+function ready(auto){
+  if(S.estop){log('Đang E-STOP: bấm RESET','e');return false}
+  if(!S.servo){log('Chưa bật SERVO','e');return false}
+  if(!S.homed){log('Chưa về gốc (HOME)','e');return false}
+  if(auto&&S.mode!=='AUTO'){log('Chuyển khóa sang AUTO để START','e');return false}
+  if(S.def.id==='vision'){var r=S.rec;if(r.h===null||!r.gold||r.eject===null){log('Chưa cài đặt đủ 3 bước Vision','e');return false}}
+  else if(!S.prog.length){log('Chương trình trống','e');return false}
+  return true;
+}
+function moveToward(target,h,k){
+  var done=true;
+  S.def.axes.forEach(function(a){
+    var d=target[a.k]-S.j[a.k],s=a.v*k*h;
+    if(Math.abs(d)<=s)S.j[a.k]=target[a.k];else{S.j[a.k]+=Math.sign(d)*s;done=false}
+  });
+  return done;
+}
+function runProg(h){
+  if(S.pc>=S.prog.length)S.pc=0;
+  var p=S.prog[S.pc];
+  if(!S.mv){
+    if(S.pc===0&&DRAW[S.def.id]){S.trail=[];S.trailVer++;S.penLast=null}
+    var from=copy(S.j),dur=0.02,lin=p.type==='MOVL'&&S.def.ik;
+    S.def.axes.forEach(function(a){dur=Math.max(dur,Math.abs(p.pos[a.k]-from[a.k])/(a.v*p.spd/100))});
+    S.mv={from:from,t:0,dur:dur,a:lin?S.def.fk(from):null,b:lin?S.def.fk(p.pos):null,w:0};
+  }
+  var mv=S.mv;
+  if(mv.t<mv.dur){
+    mv.t=Math.min(mv.dur,mv.t+h);var k=mv.t/mv.dur,j=null;
+    if(mv.a&&k<1)j=cartIK({x:mv.a.x+(mv.b.x-mv.a.x)*k,y:mv.a.y+(mv.b.y-mv.a.y)*k,z:mv.a.z+(mv.b.z-mv.a.z)*k});
+    S.def.axes.forEach(function(a){S.j[a.k]=j?j[a.k]:mv.from[a.k]+(p.pos[a.k]-mv.from[a.k])*k});
+    S.tgt=copy(S.j);return;
+  }
+  if(!mv.done){mv.done=true;if(p.tool)toolSet(p.tool==='on')}
+  mv.w+=h;if(mv.w<p.wait)return;
+  S.mv=null;S.sel=S.single?S.pc:S.sel;S.pc++;
+  if(S.pc>=S.prog.length){
+    S.pc=0;
+    if(DRAW[S.def.id]){if(S.trail.length)count(true);else log('Chu trình không tạo đường gia công nào','w')}
+  }
+  if(S.single){S.single=false;renderProg()}
+}
+function visionTick(h){
+  var d=S.data,busy=null;S.j.H=S.rec.h;
+  d.pcbs.forEach(function(p){if(p.ng&&p.seen&&p.x>=1.8&&p.push<1)busy=p});
+  if(busy){
+    S.do[2]=true;S.do[1]=false;S.j.C=Math.min(S.rec.eject,S.j.C+h*260);busy.push=S.j.C/S.rec.eject;
+    if(busy.push>=1){count(false);log('PCB NG — xi-lanh đã gạt vào khay phế','w')}
+  }else{
+    S.do[2]=false;S.j.C=Math.max(0,S.j.C-h*260);
+    if(S.j.C<=0){
+      S.do[1]=true;var v=1.2*h;d.gap+=v;S.j.B=(S.j.B+v*100)%1000;d.lastB=S.j.B;
+      if(d.gap>=2.4){d.gap=0;d.pcbs.push({x:-4,ng:Math.random()<0.2,seen:false,push:0})}
+      d.pcbs.forEach(function(p){
+        if(p.push>=1)return;
+        var was=p.x;p.x+=v;
+        if(!p.seen&&p.x>=-0.3){p.seen=true;d.flash=0.3;d.last=p.ng?'NG':'OK';log('Vision: '+d.last,p.ng?'e':'')}
+        if(!p.ng&&was<4&&p.x>=4)count(true);
+      });
+      d.pcbs=d.pcbs.filter(function(p){return p.x<4.1});
+      var bad=d.pcbs.filter(function(p){return p.push>=1});
+      if(bad.length>5)d.pcbs.splice(d.pcbs.indexOf(bad[0]),1);
+    }
+  }
+  d.flash=Math.max(0,d.flash-h);S.do[3]=d.flash>0;S.tgt=copy(S.j);
+}
+function process_(){
+  var id=S.def.id,c=DRAW[id],j=S.j;
+  if(c){
+    var cut=S.do[c.do]&&!S.estop&&j.Z>=c.z[0]&&j.Z<=c.z[1];
+    if(id==='cnc')S.do[2]=cut;
+    if(cut){
+      if(!S.penLast)S.penLast=[j.X,j.Y];
+      if(Math.hypot(j.X-S.penLast[0],j.Y-S.penLast[1])>=4){S.trail.push([S.penLast[0],S.penLast[1],j.X,j.Y]);S.penLast=[j.X,j.Y]}
+      S.drawPos=[j.X,j.Y];
+    }else if(S.penLast){
+      var d=S.drawPos;if(Math.hypot(d[0]-S.penLast[0],d[1]-S.penLast[1])>0.5)S.trail.push([S.penLast[0],S.penLast[1],d[0],d[1]]);
+      S.penLast=null;
+    }
+  }
+  if(id==='press'){
+    var q=S.data;
+    S.do[0]=j.P>5;
+    if(!q.formed&&j.P>=245){q.formed=true;q.bad=j.F<95||!S.sens.part;if(q.bad)log('Phôi chưa vào đúng vị trí khuôn — sản phẩm NG','e')}
+    S.do[2]=j.E>5;
+    if(q.formed&&!q.done&&j.E>=99){q.done=true;count(!q.bad)}
+    if(q.done&&j.E<5&&j.F<5){q.formed=false;q.done=false;q.bad=false}
+  }
+}
+function tick(dt){
+  var m=S.def,blocked=!S.sens.door||!S.sens.part||(m.id==='vision'&&!S.sens.cam);
+  if(!S.estop&&dt>0){
+    var h=dt*S.speed*(m.id==='cobot'&&S.sens.human?0.25:1);
+    if(S.homing){if(moveToward(S.home,h,1)){S.homing=false;S.homed=true;mark('home');log('Đã về gốc — tọa độ máy hợp lệ')}S.tgt=copy(S.j)}
+    else if(S.run||S.single){
+      if(S.mode==='TEACH')h=Math.min(h,dt*0.5);
+      if(blocked!==S.blocked){S.blocked=blocked;log(blocked?'Tạm dừng: chờ cảm biến (DI4/DI5/DI6)':'Cảm biến OK — chạy tiếp',blocked?'w':'')}
+      if(!blocked){if(m.id==='vision')visionTick(h);else runProg(h)}
+    }else moveToward(S.tgt,dt*(m.ik?0.8:1),1);
+    process_();
+    if(m.after)m.after();
+  }
+  S.pulse=Math.max(0,S.pulse-dt);
+  var atHome=S.homed&&m.axes.every(function(a){return Math.abs(S.j[a.k]-a.home)<0.5});
+  S.di=[true,S.run,atHome,!!(S.do[0]||(m.id==='cnc'&&S.do[1])),S.sens.part,S.sens.door,S.sens.cam,!S.estop];
+  S.do[4]=S.run&&!S.estop&&!S.blocked;S.do[5]=!S.estop&&(!S.run||S.blocked);S.do[6]=S.estop;S.do[7]=S.pulse>0;
+}
+function guide(){
+  if(S.estop)return'Đang E-STOP. Bấm RESET, sau đó bật lại SERVO.';
+  if(!S.servo)return'Bước 1: bấm SERVO ON.';
+  if(!S.homed)return S.homing?'Đang về gốc…':'Bước 2: bấm HOME để máy tìm gốc tọa độ.';
+  if(S.run)return'Máy đang chạy AUTO. Bấm STOP để dừng.';
+  var ok=S.def.id==='vision'?S.rec.gold&&S.rec.eject!==null:S.prog.length>0;
+  if(!ok)return S.def.id==='vision'?'Bước 3: lưu cao độ camera, chụp mẫu chuẩn, lưu hành trình gạt.':'Bước 3: Jog tới từng vị trí và “Lấy điểm” (hoặc nạp chương trình mẫu).';
+  if(S.mode==='TEACH')return'Bước 4: chạy thử từng điểm bằng STEP, ổn thì chuyển AUTO.';
+  return'Bước 5: bấm START để chạy tự động.';
+}
+
+/* ---------- Nút bấm ---------- */
+MACHINES.forEach(function(m,i){
+  var b=document.createElement('button');b.className='btn';b.dataset.id=m.id;
+  b.innerHTML=(i+1)+'. '+m.name+'<small>'+m.brand+' · '+m.type+'</small>';
+  b.addEventListener('click',function(){select(m.id)});$('list').appendChild(b);
+});
+var DIN=['Nguồn','Run','Home','Tool','Phôi','Cửa','Camera','EMG OK'],DON=['Tool','Motor','Xilanh','Đèn soi','Xanh','Vàng','Đỏ','Done'];
+var diEl=[],doEl=[];
+[[DIN,'DI','di',diEl],[DON,'DO','do',doEl]].forEach(function(g){g[0].forEach(function(n,i){var d=document.createElement('div');d.className='led';d.innerHTML='<i></i>'+g[1]+i+'<br>'+n;$(g[2]).appendChild(d);g[3].push(d)})});
+$('bServo').onclick=function(){
+  if(S.estop){log('Đang E-STOP: bấm RESET','e');return}
+  S.servo=!S.servo;if(!S.servo)halt();else mark('servo');log('SERVO '+(S.servo?'ON':'OFF'));
+};
+$('bHome').onclick=function(){if(S.estop||!S.servo){log('Cần SERVO ON trước khi về gốc','e');return}halt();toolSet(false);S.homing=true;log('Đang về gốc…')};
+$('bMode').onclick=function(){halt();S.mode=S.mode==='TEACH'?'AUTO':'TEACH';log('Chế độ: '+S.mode)};
+$('bStart').onclick=function(){if(S.run||!ready(true))return;S.run=true;S.single=false;S.pc=0;S.mv=null;S.blocked=false;log('START')};
+$('bStop').onclick=function(){halt();renderProg();log('STOP','w')};
+$('bReset').onclick=function(){
+  S.estop=false;halt();S.ok=0;S.ng=0;S.pc=0;S.do.fill(false);S.trail=[];S.trailVer++;S.penLast=null;
+  if(S.def.init){S.def.init();S.ver++}
+  renderProg();log('RESET: xóa lỗi, bộ đếm, đặt lại phôi (chương trình giữ nguyên)');
+};
+$('bEstop').onclick=function(){halt();S.estop=true;S.servo=false;S.do[1]=S.do[2]=S.do[3]=false;log('!!! E-STOP — ngắt servo','e')};
+$('jogSys').onclick=function(){if(S.run||S.mv)return;S.jogMode=S.jogMode==='xyz'?'joint':'xyz';S.tgt=copy(S.j);buildJog()};
+$('toolBtn').onclick=function(){if(canJog())toolSet(!toolOn())};
+$('bTeach').onclick=function(){teach(false)};
+$('bMod').onclick=function(){teach(true)};
+$('bDel').onclick=function(){if(!editable())return;if(S.sel<0){log('Chọn điểm cần xóa','w');return}S.prog.splice(S.sel,1);S.sel=Math.min(S.sel,S.prog.length-1);changed()};
+$('bStep').onclick=function(){
+  if(S.mv||S.run)return;if(S.mode!=='TEACH'){log('STEP chỉ dùng ở TEACH','w');return}
+  if(!ready(false)||S.def.id==='vision')return;
+  S.single=true;S.blocked=false;log('STEP P'+(S.pc+1));
+};
+var armed=0;
+$('bClr').onclick=function(){
+  if(!editable())return;
+  var b=this;if(!armed){b.textContent='Bấm lần nữa để XÓA';armed=setTimeout(function(){armed=0;b.textContent='🗑 Xóa chương trình'},3000);return}
+  clearTimeout(armed);armed=0;b.textContent='🗑 Xóa chương trình';
+  halt();S.prog=[];S.sel=-1;S.pc=0;S.progSrc='blank';if(S.rec)S.rec={h:null,gold:false,eject:null};S.trail=[];S.trailVer++;toolSet(false);renderProg();log('Đã xóa chương trình — máy trống','w');
+};
+$('bSample').onclick=function(){
+  if(!editable())return;
+  if(S.def.id==='vision')S.rec={h:50,gold:true,eject:100};else S.prog=sample(S.def);
+  if(S.def.init&&S.def.id!=='vision'){S.def.init();S.ver++}
+  S.progSrc='sample';S.sel=-1;S.pc=0;renderProg();log('Đã nạp chương trình mẫu');
+};
+$('bSave').onclick=function(){
+  var ok=store('p_'+S.def.id,{prog:S.prog,rec:S.rec,src:S.progSrc});log(ok?'Đã lưu chương trình vào trình duyệt':'Trình duyệt không cho lưu',ok?'':'e');
+};
+$('bOpen').onclick=function(){
+  if(!editable())return;var d=store('p_'+S.def.id);if(!d){log('Máy này chưa có bản lưu','w');return}
+  S.prog=d.prog||[];if(S.def.id==='vision'&&d.rec)S.rec=d.rec;S.progSrc=d.src;S.sel=-1;S.pc=0;renderProg();log('Đã mở bản lưu');
+};
+function vis(fn){return function(){if(!editable())return;if(S.mode!=='TEACH'||!S.homed){log('Cần về gốc và ở chế độ TEACH','e');return}fn();renderProg();
+  if(S.rec.h!==null&&S.rec.gold&&S.rec.eject!==null){S.progSrc='user';mark('prog');renderProg()}}}
+$('vH').onclick=vis(function(){var h=Math.round(S.j.H);if(h<45||h>55){log('Ảnh mờ: chỉnh cao độ camera trong 45–55 mm','e');return}S.rec.h=h;log('Đã lưu cao độ camera')});
+$('vG').onclick=vis(function(){if(S.rec.h===null||!S.sens.cam){log('Lưu cao độ và bật camera trước','e');return}S.rec.gold=true;S.data.flash=0.3;S.do[3]=true;log('Đã chụp mẫu chuẩn')});
+$('vE').onclick=vis(function(){var c=Math.round(S.j.C);if(c<95){log('Hành trình gạt chưa đủ: Jog C tới ≥ 95%','e');return}S.rec.eject=c;log('Đã lưu hành trình gạt')});
+$('spd').oninput=function(){S.speed=this.value/100;$('spdV').textContent=this.value+'%'};
+[['sCam','cam'],['sPart','part'],['sDoor','door'],['sHuman','human']].forEach(function(p){
+  $(p[0]).onchange=function(){S.sens[p[1]]=this.checked;log('Cảm biến '+p[1]+' = '+(this.checked?'ON':'OFF'),'w')};
+});
+document.addEventListener('vht-lock',function(){halt();$('course').hidden=true;log('Đã khóa hệ thống — máy dừng','w')});
+document.addEventListener('vht-login',function(){log('ADMIN đăng nhập: OK')});
+
+/* ---------- Camera mô phỏng 2D ---------- */
+var cv=$('vis'),cx=cv.getContext('2d');
+function drawVision(){
+  var W=640,H=400,m=S.def,id=m.id,c=cx;
+  c.fillStyle='#04110d';c.fillRect(0,0,W,H);
+  if(!S.sens.cam){c.fillStyle='#ef4444';c.font='bold 36px monospace';c.textAlign='center';c.fillText('CAMERA OFF',W/2,H/2);c.textAlign='left';return}
+  function line(a,b,d,e,col,w){c.strokeStyle=col;c.lineWidth=w;c.beginPath();c.moveTo(a,b);c.lineTo(d,e);c.stroke()}
+  function box(x,y,w,h,col){c.fillStyle=col;c.fillRect(x,y,w,h)}
+  function frame(x,y,w,h,col){c.strokeStyle=col;c.lineWidth=2;c.strokeRect(x,y,w,h)}
+  if(id==='glue'||id==='cnc'||id==='laser'){
+    var cfg={glue:[0,0,600,400,'#14532d','#facc15',7],cnc:[0,0,400,300,'#475569','#e2e8f0',9],laser:[-100,-60,200,120,'#94a3b8','#111827',4]}[id];
+    var k=Math.min(580/cfg[2],340/cfg[3]),ox=(W-cfg[2]*k)/2,oy=(H-cfg[3]*k)/2;
+    var px=function(x){return ox+(x-cfg[0])*k},py=function(y){return H-oy-(y-cfg[1])*k};
+    box(ox,oy,cfg[2]*k,cfg[3]*k,cfg[4]);
+    c.lineCap='round';S.trail.forEach(function(t){line(px(t[0]),py(t[1]),px(t[2]),py(t[3]),cfg[5],cfg[6])});
+    var x=px(S.j.X),y=py(S.j.Y);line(x-18,y,x+18,y,'#22d3ee',2);line(x,y-18,x,y+18,'#22d3ee',2);
+  }else if(id==='vision'){
+    box(0,120,W,160,'#1f2937');
+    S.data.pcbs.forEach(function(p){
+      var x=W/2+(p.x+0.3)*130,y=150+p.push*170;
+      box(x-50,y,100,100,'#166534');box(x-30,y+20,30,30,'#111');box(x+10,y+55,26,18,'#111');
+      for(var i=0;i<5;i++)box(x-40+i*18,y+82,8,10,'#fbbf24');
+      if(p.ng)box(x+12,y+14,24,24,'#ef4444');
+      if(p.seen){frame(x-55,y-5,110,110,p.ng?'#ef4444':'#22c55e');c.fillStyle=p.ng?'#ef4444':'#22c55e';c.font='bold 22px monospace';c.fillText(p.ng?'NG':'OK',x-52,y-12)}
+    });
+    if(S.data.flash>0)box(0,0,W,H,'rgba(255,255,255,.3)');
+  }else if(id==='press'){
+    var f=S.j.P>200?(S.j.P-200)/50*(S.data.bad?1180:1600):0;
+    box(60,300,400,30,'#475569');var by=60+S.j.P*0.75;box(200,by,160,60,'#2563eb');
+    var bx=280-(100-S.j.F)*2.2+S.j.E*1.6;box(bx-60,S.data.formed?262:280,120,S.data.formed?38:20,'#cbd5e1');
+    box(540,70,40,260,'#111827');box(540,330-f/1600*260,40,f/1600*260,S.data.bad?'#ef4444':'#22c55e');
+    c.fillStyle='#e2e8f0';c.font='bold 22px monospace';c.fillText('LỰC '+Math.round(f)+' kN',440,365);
+  }else{
+    var sc=id==='scara'?SC:ARM[id],s=90,tx=function(x){return W/2+x*s},ty=function(z){return 60+z*s*1.3};
+    [-1,1].forEach(function(side){frame(tx(side*sc.tx)-78,ty(sc.tz)-70,156,140,'#64748b')});
+    S.parts.forEach(function(p){box(tx(p.x)-16,ty(p.z)-16,32,32,p.held?'#f59e0b':'#38bdf8')});
+    var t=id==='scara'?scTool(S.j):armTool(sc,S.j);
+    line(tx(0),ty(0),tx(t.x),ty(t.z),'#475569',6);
+    c.strokeStyle=S.do[0]?'#22c55e':'#22d3ee';c.lineWidth=3;c.beginPath();c.arc(tx(t.x),ty(t.z),24,0,7);c.stroke();
+  }
+  line(W/2-14,H/2,W/2+14,H/2,'rgba(34,211,238,.7)',1);line(W/2,H/2-14,W/2,H/2+14,'rgba(34,211,238,.7)',1);
+  for(var i=0;i<H;i+=4)box(0,i,W,1,'rgba(0,0,0,.18)');
+  c.fillStyle='#4ade80';c.font='18px monospace';
+  c.fillText('● LIVE CAM-01  '+new Date().toLocaleTimeString('vi-VN',{hour12:false}),12,26);
+  c.fillText(S.do[0]?(id==='scara'?'VACUUM ON':'TOOL ON'):(S.run?'RUN':'STANDBY'),12,H-14);
+}
+
+/* ---------- Vòng lặp PLC (độc lập 3D) ---------- */
+var last=performance.now(),uiT=0;
+function updateUI(){
+  var xyz=S.jogMode==='xyz'&&S.def.fk?S.def.fk(S.j):null;
+  Array.prototype.forEach.call($('axes').children,function(w){
+    var k=w.dataset.k,a=S.def.axes.find(function(x){return x.k===k});
+    w.querySelector('b').textContent=a?S.j[k].toFixed(1)+' '+a.unit:(xyz[k]*100).toFixed(1)+' mm';
+  });
+  $('bServo').textContent=S.servo?'SERVO ON':'SERVO OFF';$('bServo').classList.toggle('go',S.servo);
+  $('bHome').classList.toggle('go',S.homed);$('bMode').textContent='Chế độ: '+S.mode;
+  $('toolBtn').textContent=TOOLTXT[S.def.id]?TOOLTXT[S.def.id][toolOn()?1:0]:'';
+  $('guide').textContent=guide();
+  S.di.forEach(function(v,i){diEl[i].classList.toggle('on',!!v)});
+  S.do.forEach(function(v,i){doEl[i].classList.toggle('on',v)});
+  $('cOK').textContent=S.ok;$('cNG').textContent=S.ng;
+  var st=$('state'),t=S.estop?['E-STOP','#ef4444']:S.run?(S.blocked?['WAIT','#f59e0b']:['RUN','#22c55e']):S.homing?['HOMING','#22d3ee']:['STOP','#f59e0b'];
+  st.textContent=t[0];st.style.color=st.style.borderColor=t[1];
+  $('bEstop').classList.toggle('on',S.estop);
+  var tp=S.def.fk?S.def.fk(S.j):null;
+  $('hud').textContent=(S.homed?'':'CHƯA VỀ GỐC  ')+S.def.axes.map(function(a){return a.k+': '+S.j[a.k].toFixed(1)}).join(' | ')+(tp?'  ·  TCP X '+Math.round(tp.x*100)+' Y '+Math.round(tp.y*100)+' Z '+Math.round(tp.z*100):'');
+  drawVision();
+}
+function step(now){
+  var dt=clamp((now-last)/1000,0,0.05);last=now;
+  if(window.VHT_AUTH.ok)tick(dt);else tick(0);
+  if(now-uiT>66){uiT=now;updateUI()}
+  if(window.VHT.render)window.VHT.render(dt,now);
+  requestAnimationFrame(step);
+}
+window.VHT={DONE:DONE,sample:sample,S:S,MACHINES:MACHINES,ARM:ARM,SC:SC,select:select,tick:tick,armTool:armTool,scTool:scTool,log:log,render:null};
+log('PLC khởi động — chờ đăng nhập Admin');
+select('glue');updateUI();
+requestAnimationFrame(step);
+})();
+</script>
+
+<script>
+/* ---------- KHÓA HỌC ---------- */
+(function(){
+'use strict';
+var V=window.VHT,S=V.S,$=function(i){return document.getElementById(i)};
+/* Mỗi máy: [cấu tạo, an toàn, cài đặt máy mới, lập trình, thông số, lỗi thường gặp, bảo trì] + câu hỏi [hỏi, đúng, sai, sai] */
+var T=['Cấu tạo & nguyên lý','An toàn','Cài đặt máy mới','Lấy điểm & lập trình','Thông số công nghệ','Lỗi thường gặp','Bảo trì'];
+var C={
+glue:{l:[
+'Khung gantry gồm 3 trục vuông góc: X, Y mang đầu bơm, Z nâng hạ kim. Servo hoặc step truyền qua vít me hay dây đai. Cụm keo gồm bình chứa, bộ điều áp, van định lượng và kim. PLC hoặc bộ điều khiển chuyển động đồng bộ van keo với quỹ đạo.',
+'Không đưa tay vào vùng gantry khi servo đang ON.\nĐọc phiếu an toàn hóa chất (MSDS) của keo, đeo kính và găng phù hợp, thông gió tốt.\nXả hết áp khí trước khi tháo bình hoặc kim.',
+'Kiểm tra nguồn điện, khí nén, cửa và cảm biến.\nSERVO ON rồi HOME.\nLắp kim, hiệu chỉnh độ cao đầu kim (TCP) so với mặt phôi.\nPurge (xả keo) tới khi keo ra đều, không bọt.',
+'Với mỗi nét: MOVJ tới phía trên điểm đầu (Z 45), MOVL hạ xuống Z 75 và bật VAN KEO, MOVL qua các điểm của nét, tắt VAN KEO, nâng Z.\nTrong mô phỏng keo chỉ bám khi Z từ 68 đến 80 mm.\nBài tập: tự dạy một hình vuông.',
+'Lượng keo phụ thuộc áp suất, cỡ kim, độ nhớt và tốc độ chạy. Chạy nhanh thì đường keo mảnh. Khoảng hở kim thường gần bằng chiều cao đường keo mong muốn. Keo 2 thành phần phải để ý thời gian sống của hỗn hợp.',
+'Đứt nét: hết keo, có bọt khí, kim nghẹt.\nNhỏ giọt ở điểm cuối: chỉnh hút ngược (suck-back), tắt van sớm hơn.\nLệch vị trí: phôi đặt sai, lệch gốc, va kim làm sai TCP.',
+'Hằng ngày: lau kim, xả keo cũ, kiểm tra ống và khí.\nHằng tuần: vệ sinh ray, vít me.\nĐịnh kỳ: tra mỡ theo tài liệu hãng, kiểm tra dây cáp và đai.'],
+q:[['Trước khi dạy điểm trên máy mới phải làm gì?','Servo ON và về gốc','Bấm START','Xóa bộ đếm'],['Đường keo bị mảnh khi nào?','Tốc độ chạy quá nhanh','Áp suất quá cao','Kim quá lớn'],['Lệnh phù hợp để vẽ đoạn keo thẳng?','MOVL','MOVJ','HOME'],['Trước khi tháo bình keo phải?','Xả hết áp khí','Tăng áp','Bật servo'],['Keo nhỏ giọt cuối nét, nên chỉnh?','Hút ngược và thời điểm tắt van','Độ sáng đèn','Địa chỉ Modbus']]},
+scara:{l:[
+'SCARA có 2 khớp quay J1, J2 trong mặt phẳng ngang, trục Z vít me-bi và trục R xoay đầu. Cứng theo phương đứng, mềm theo phương ngang nên hợp gắp đặt và lắp ráp tốc độ cao. Đầu công cụ thường là giác hút hoặc kẹp nhỏ.',
+'Robot chuyển động rất nhanh: chỉ vận hành AUTO khi rào chắn đã đóng.\nKhi dạy điểm dùng tốc độ thấp, đứng ngoài tầm với.\nTính đến trường hợp rơi phôi khi mất chân không.',
+'SERVO ON, HOME (hoặc kiểm tra gốc encoder tuyệt đối).\nKhai báo tải trọng và quán tính đầu công cụ.\nHiệu chỉnh tâm công cụ (TCP).\nXác định vị trí khay (pallet).',
+'Chuyển hệ tọa độ XYZ để Jog.\nMỗi lần gắp: điểm chờ phía trên, MOVL hạ xuống và HÚT ON (chờ 0.3s), nâng lên, tới phía trên chỗ đặt, hạ, HÚT OFF, nâng.\nBảng tọa độ phôi nằm ở mục Thực hành.',
+'Tốc độ, gia tốc, thời gian chờ hút, độ cao tiếp cận. Cấu hình tay trái/tay phải (dấu của J2) quyết định đường đi. Chuyển động MOVJ nhanh nhưng đường đi cong, MOVL đi thẳng.',
+'Không hút được: hở khí, giác mòn, điểm gắp quá cao.\nĐặt lệch: sai TCP, chờ hút chưa đủ.\nBáo quá tải: khai báo sai tải trọng hoặc gia tốc quá lớn.',
+'Kiểm tra giác hút, lọc chân không hằng ngày.\nBôi trơn vít me-bi Z theo lịch hãng.\nThay pin giữ encoder đúng hạn để không mất gốc.'],
+q:[['SCARA có mấy trục?','4','3','6'],['Lệnh đi theo đường thẳng là?','MOVL','MOVJ','RESET'],['Không hút được phôi, kiểm tra gì trước?','Giác hút, rò khí, độ cao gắp','Màu khay','Tên chương trình'],['Vì sao phải chờ sau khi HÚT ON?','Để chân không đủ mạnh','Để nguội robot','Để đếm NG'],['Khi dạy điểm nên đứng ở đâu?','Ngoài tầm với, chạy chậm','Sát đầu robot','Trên khay']]},
+robot6:{l:[
+'Sáu khớp quay: J1–J3 định vị, J4–J6 định hướng cổ tay. Gồm tay máy, tủ điều khiển và tay dạy (teach pendant) có công tắc cho phép 3 vị trí (deadman). Đầu kẹp khí nén song song điều khiển qua I/O.',
+'Theo ISO 10218, robot công nghiệp cần rào chắn và khóa liên động.\nChế độ dạy tay giới hạn tốc độ (thường ≤ 250 mm/s).\nTrước khi vào ô robot: khóa nguồn, treo thẻ (LOTO) hoặc giữ tay dạy bên mình.',
+'SERVO ON, kiểm tra gốc (mastering).\nKhai báo TCP của đầu kẹp và tải trọng.\nThiết lập hệ tọa độ người dùng cho khay.\nThử I/O đóng mở kẹp.',
+'Jog khớp để đưa tay về tư thế làm việc, chuyển XYZ để tinh chỉnh.\nTrình tự: tiếp cận phía trên, MOVL xuống, KẸP, nâng, chuyển, MOVL đặt, NHẢ, rút.\nKiểm tra từng điểm bằng STEP trước khi AUTO.',
+'Tốc độ %, kiểu nội suy (khớp, thẳng), độ bo góc, thời gian chờ kẹp. Tránh điểm kỳ dị (singularity), ví dụ khi J5 gần 0° làm J4 và J6 thẳng hàng.',
+'Lỗi kỳ dị: đổi tư thế cổ tay hoặc dùng MOVJ.\nVượt giới hạn mềm: Jog ngược lại.\nVa chạm: dừng, kiểm tra TCP và điểm dạy trước khi chạy tiếp.',
+'Kiểm tra cáp, ống khí, bulông đế.\nThay mỡ hộp giảm tốc và pin encoder theo giờ chạy quy định của hãng.\nSao lưu chương trình định kỳ.'],
+q:[['Khớp nào chủ yếu định hướng cổ tay?','J4–J6','J1–J3','Chỉ J1'],['Công tắc deadman dùng để?','Chỉ cho robot chạy khi giữ đúng vị trí','Tăng tốc','Lưu chương trình'],['Trước khi chạy AUTO nên?','Chạy kiểm tra từng bước ở TEACH','Mở cửa rào','Tắt cảm biến'],['Điểm kỳ dị hay gặp khi?','J5 gần 0°','Tốc độ 100%','Khay trống'],['LOTO là gì?','Khóa nguồn và treo thẻ','Một lệnh chuyển động','Loại đầu kẹp']]},
+vision:{l:[
+'Gồm băng tải, cảm biến phát hiện phôi, camera, đèn chiếu, bộ xử lý ảnh và cơ cấu loại phế. Cảm biến kích camera chụp, phần mềm so với tiêu chuẩn rồi gửi OK/NG về PLC, PLC điều khiển xi-lanh gạt đúng thời điểm.',
+'Cẩn thận điểm kẹp ở con lăn băng tải và hành trình xi-lanh.\nTránh nhìn trực tiếp đèn flash cường độ cao.\nNgắt khí trước khi chỉnh cơ cấu gạt.',
+'SERVO ON, HOME.\nJog H tới cao độ lấy nét (45–55 mm) rồi Lưu.\nĐặt mẫu đạt và chụp mẫu chuẩn.\nJog C tới ≥ 95% rồi lưu hành trình gạt.',
+'Trạm vision cài theo “công thức” chứ không theo quỹ đạo: cao độ, mẫu chuẩn, hành trình gạt. Sau đó chuyển AUTO và START.',
+'Ánh sáng, thời gian phơi, tiêu cự, ngưỡng điểm số. Ngưỡng quá chặt gây loại nhầm hàng tốt, quá lỏng làm lọt hàng lỗi. Trên máy thật phải thử bằng bộ mẫu đạt và mẫu lỗi đã xác nhận.',
+'Loại nhầm: ánh sáng đổi, ống kính bẩn, phôi lệch.\nLọt lỗi: ngưỡng lỏng.\nGạt trượt: sai thời gian trễ hoặc áp khí thấp.',
+'Lau ống kính và đèn, kiểm tra độ căng băng tải, xả nước bộ lọc khí, kiểm tra bằng mẫu chuẩn đầu mỗi ca.'],
+q:[['Mẫu chuẩn (golden) dùng để?','Làm tham chiếu so sánh','Tăng tốc băng tải','Bôi trơn'],['Ngưỡng quá chặt gây?','Loại nhầm hàng tốt','Lọt hàng lỗi','Mất nguồn'],['Ảnh bị mờ nên chỉnh?','Cao độ, tiêu cự camera','Áp xi-lanh','Địa chỉ IP'],['Ai điều khiển xi-lanh gạt?','PLC theo kết quả camera','Đèn tháp','Người bấm tay'],['Đầu ca nên?','Kiểm tra bằng mẫu chuẩn','Tháo camera','Tắt đèn soi']]},
+cnc:{l:[
+'Bàn máy, ê-tô kẹp phôi, trục chính (spindle) mang dao, các trục X, Y, Z chạy vít me-bi, bộ điều khiển CNC và hệ thống tưới nguội. Trên máy thật chương trình viết bằng G-code.',
+'Đóng cửa khi gia công, đeo kính.\nKhông đeo găng tay gần trục chính đang quay.\nKẹp phôi chắc, rút chìa kẹp dao ra trước khi chạy.\nKhông dùng tay gạt phoi.',
+'SERVO ON, HOME (về điểm tham chiếu).\nKẹp phôi, lắp dao.\nXét gốc phôi (G54) và bù chiều dài dao (G43 H).\nChạy thử trên không trước khi cắt.',
+'Bật SPINDLE, MOVJ tới trên điểm đầu (Z 95), MOVL ăn xuống Z 122, MOVL theo biên dạng, nâng dao, tắt SPINDLE.\nTương ứng G-code: G00 chạy nhanh, G01 cắt thẳng, G02/G03 cung tròn, M03 quay dao, M05 dừng.',
+'Tốc độ trục chính n = 1000·Vc/(π·D). Lượng chạy dao F = n × số răng × lượng ăn mỗi răng. Chọn theo vật liệu và khuyến cáo của hãng dao.',
+'Gãy dao: ăn quá sâu, F quá lớn, kẹp lỏng.\nBề mặt xấu: dao mòn, rung.\nSai kích thước: sai gốc phôi hoặc bù dao.',
+'Dọn phoi, kiểm tra mức dầu bôi trơn và dung dịch tưới nguội, lau côn trục chính, kiểm tra áp khí hằng ngày.'],
+q:[['G01 là gì?','Cắt theo đường thẳng','Chạy nhanh','Dừng trục chính'],['G54 dùng để?','Gốc tọa độ phôi','Bật tưới nguội','Đổi dao'],['Gần trục chính đang quay KHÔNG được?','Đeo găng tay','Đeo kính','Đóng cửa'],['Công thức tốc độ trục chính?','n = 1000·Vc/(π·D)','n = Vc·D','n = F/Vc'],['Trước khi cắt lần đầu nên?','Chạy thử trên không','Chạy 100% ngay','Bỏ gốc phôi']]},
+press:{l:[
+'Bơm thủy lực đẩy dầu qua van vào xi-lanh, đầu trượt đi theo 4 cột dẫn hướng ép phôi trên khuôn. Có cảm biến hành trình, áp suất/lực, cơ cấu cấp phôi và đẩy sản phẩm.',
+'Máy ép là thiết bị nguy hiểm cao.\nTuyệt đối không đưa tay vào vùng khuôn.\nLuôn dùng rèm quang, nút hai tay.\nKhi thay, sửa khuôn: khóa nguồn, xả áp, chèn khối chống rơi.',
+'SERVO ON, HOME.\nLắp và căn khuôn ở chế độ nhích.\nĐặt giới hạn lực và hành trình.\nKiểm tra rèm quang và dừng khẩn trước ca.',
+'Trình tự: về 0, cấp phôi F=100, hạ nhanh P=180, ép chậm P=250 và chờ, nâng P=0, đẩy E=100, đưa F và E về 0.\nÉp khi F chưa đủ 95% sẽ ra NG.',
+'Lực F = áp suất × diện tích piston. Thời gian giữ ép, tốc độ tiếp cận và tốc độ ép ảnh hưởng chất lượng. Cửa sổ lực giúp phát hiện phôi sai hoặc khuôn hỏng.',
+'Thiếu lực: áp thấp, rò dầu.\nRung, ồn: khí lẫn trong dầu, mức dầu thấp.\nDầu nóng: kiểm tra làm mát.',
+'Kiểm tra mức và nhiệt độ dầu, rò rỉ, bôi trơn cột dẫn, thay lọc và dầu định kỳ, thử thiết bị an toàn mỗi ca.'],
+q:[['Công thức lực ép?','Áp suất × diện tích piston','Áp suất / hành trình','Tốc độ × thời gian'],['Sửa khuôn phải làm gì?','Khóa nguồn, xả áp, chèn chống rơi','Chạy chậm','Chỉ bấm STOP'],['Được đưa tay vào vùng khuôn khi máy có áp?','Không bao giờ','Khi tốc độ thấp','Khi đeo găng'],['Ép khi phôi chưa vào đúng chỗ?','Sản phẩm NG, có thể hỏng khuôn','Vẫn OK','Tăng OK'],['Thiếu lực ép do đâu?','Áp thấp hoặc rò dầu','Sai màu đèn','Thiếu camera']]},
+laser:{l:[
+'Nguồn laser (fiber, CO2 hoặc UV), đầu quét galvo có 2 gương lái tia theo X, Y, thấu kính F-theta hội tụ và trục Z chỉnh tiêu cự. Bộ hút khói xử lý hơi vật liệu.',
+'Laser khắc hở thường thuộc Class 4: tia phản xạ cũng gây mù.\nDùng vỏ che, khóa liên động, kính đúng bước sóng.\nKhông khắc vật liệu sinh khí độc như PVC.\nBật hút khói.',
+'SERVO ON, HOME.\nChỉnh Z đúng tiêu cự (25 mm trong mô phỏng).\nDùng tia chỉ dẫn để canh khung.\nThử công suất trên mẫu phế.',
+'Mỗi nét: tới điểm đầu với LASER OFF, bật LASER, MOVL theo nét, tắt LASER.\nMô phỏng chỉ khắc khi Z từ 20 đến 30 mm.',
+'Công suất, tốc độ quét, tần số xung, khoảng cách đường quét, số lần lặp. Tốc độ cao hoặc công suất thấp cho vết nhạt.',
+'Vết mờ: sai tiêu cự, thấu kính bẩn.\nCháy xém: công suất cao hoặc chạy chậm.\nLệch: gá phôi sai.',
+'Lau thấu kính bằng vật tư chuyên dụng, thay lọc hút khói, kiểm tra khóa liên động và quạt làm mát.'],
+q:[['Vết khắc mờ, kiểm tra gì trước?','Tiêu cự và thấu kính','Băng tải','Kẹp khí'],['Laser Class 4 nguy hiểm vì?','Cả tia phản xạ gây tổn thương mắt','Chỉ ồn','Chỉ nặng'],['Bộ phận lái tia theo X, Y?','Gương galvo','Vít me','Xi-lanh'],['Vật liệu không nên khắc?','PVC','Inox','Nhôm anod'],['Cháy xém thì nên?','Giảm công suất hoặc tăng tốc','Tăng công suất','Đi chậm hơn']]},
+cobot:{l:[
+'UR10e: 6 khớp, tải 12.5 kg, tầm với 1300 mm. Khớp có cảm biến vị trí, hệ thống giám sát lực để dừng khi va chạm. Lập trình trên tay dạy cảm ứng, có thể kéo tay dạy điểm (freedrive).',
+'Cobot không tự động an toàn: phải đánh giá rủi ro cả ứng dụng (ISO 10218, ISO/TS 15066).\nĐầu công cụ sắc, phôi nóng vẫn cần che chắn.\nGiới hạn lực, tốc độ theo vùng có người.',
+'Cấp nguồn, nhả phanh (SERVO ON), HOME.\nKhai báo tải, trọng tâm, TCP.\nThiết lập mặt phẳng an toàn và giới hạn lực.',
+'Jog XYZ tới các vị trí, lấy điểm như robot công nghiệp: tiếp cận, gắp, nâng, đặt, rút.\nBật “Có người trong vùng” để thấy cobot giảm tốc.',
+'MoveJ, MoveL, vận tốc, gia tốc, bán kính bo, giới hạn lực và động năng.',
+'Protective stop: va chạm hoặc vượt lực, kiểm tra rồi mở lại.\nSai vị trí: TCP hoặc đế bị xê dịch.\nQuá tải: khai báo payload sai.',
+'Lau khớp, kiểm tra bulông đế và cáp đầu công cụ, kiểm tra chức năng dừng an toàn, sao lưu chương trình.'],
+q:[['Cobot có cần đánh giá rủi ro không?','Có, cho toàn bộ ứng dụng','Không bao giờ','Chỉ khi sơn lại'],['Tải danh định UR10e?','12.5 kg','50 kg','1 kg'],['Freedrive là?','Kéo tay robot để dạy điểm','Chạy không rào ở tốc độ tối đa','Xóa lỗi'],['Khi có người đến gần, cobot nên?','Giảm tốc hoặc dừng','Tăng tốc','Giữ nguyên'],['Protective stop xảy ra khi?','Va chạm hoặc vượt giới hạn lực','Đầy bộ đếm OK','Đăng nhập']]}
+};
+var PN=['SERVO ON','Về gốc (HOME)','Tự dạy / cài đặt chương trình','Chạy AUTO ra sản phẩm OK bằng chương trình tự dạy'],PK=['servo','home','prog','auto'];
+var cur='glue',page=0,state;
+try{state=JSON.parse(localStorage.getItem('vht_course'))||{}}catch(e){state={}}
+function st(id){return state[id]||(state[id]={read:{},quiz:false})}
+function save(){try{localStorage.setItem('vht_course',JSON.stringify(state))}catch(e){}}
+function pct(id){
+  var s=st(id),d=V.DONE[id]||{};
+  var n=Object.keys(s.read).length+(s.quiz?1:0)+PK.filter(function(k){return d[k]}).length;
+  return Math.round(n/(T.length+1+PK.length)*100);
+}
+function el(tag,cls,text,parent){var e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;if(parent)parent.appendChild(e);return e}
+function render(){
+  var tabs=$('cTabs'),menu=$('cMenu'),body=$('cBody');tabs.innerHTML='';menu.innerHTML='';body.innerHTML='';
+  var m=V.MACHINES.find(function(x){return x.id===cur});
+  V.MACHINES.forEach(function(x){var b=el('button','btn'+(x.id===cur?' sel':''),x.name+' · '+pct(x.id)+'%',tabs);b.onclick=function(){cur=x.id;page=0;render()}});
+  T.concat(['Bài thi','Thực hành']).forEach(function(t,i){
+    var done=i<T.length?st(cur).read[i]:i===T.length?st(cur).quiz:PK.every(function(k){return(V.DONE[cur]||{})[k]});
+    var b=el('button','btn'+(i===page?' sel':''),(done?'✓ ':'')+(i+1)+'. '+t,menu);b.onclick=function(){page=i;render()};
+  });
+  $('cTitle').textContent=m.name+' — hoàn thành '+pct(cur)+'%';$('cBar').style.width=pct(cur)+'%';
+  if(page<T.length){
+    el('h3','',T[page],body);
+    C[cur].l[page].split('\n').forEach(function(p){el('p','',p,body)});
+    var b=el('button','btn go',st(cur).read[page]?'Đã học ✓ — bài tiếp':'Đánh dấu đã học và tiếp',body);
+    b.onclick=function(){st(cur).read[page]=1;save();page++;render();$('cBody').scrollTop=0};
+  }else if(page===T.length){
+    el('h3','','Bài thi: đúng 5/5 để đạt',body);
+    var picks=[];
+    C[cur].q.forEach(function(q,i){
+      var fs=el('fieldset','','',body);el('legend','',(i+1)+'. '+q[0],fs);
+      [1,2,3].map(function(k){return(k+i)%3+1}).forEach(function(k){
+        var lab=el('label','opt','',fs),r=el('input','','',lab);r.type='radio';r.name='q'+i;r.onchange=function(){picks[i]=k};el('span','',q[k],lab)});
+    });
+    var res=el('p','',st(cur).quiz?'Bạn đã đạt bài thi này.':'',body),sb=el('button','btn go','Nộp bài',body);
+    sb.onclick=function(){
+      var n=C[cur].q.filter(function(q,i){return picks[i]===1}).length;
+      if(n===5){st(cur).quiz=true;save()}
+      res.textContent=n+'/5 — '+(n===5?'ĐẠT':'CHƯA ĐẠT, xem lại bài rồi thi lại');res.style.color=n===5?'#4ade80':'#f87171';
+      $('cTitle').textContent=m.name+' — hoàn thành '+pct(cur)+'%';$('cBar').style.width=pct(cur)+'%';
+      $('cTabs').querySelector('.sel').textContent=m.name+' · '+pct(cur)+'%';
+    };
+  }else{
+    el('h3','','Thực hành trên máy (tự chấm)',body);
+    PK.forEach(function(k,i){el('p','',((V.DONE[cur]||{})[k]?'✅ ':'⬜ ')+PN[i],body)});
+    if(m.slot){
+      el('p','note','Tọa độ 6 ô mỗi khay (mm), dùng Jog XYZ. Y gắp = '+Math.round((m.slot(-1,0).y+m.top)*100)+', Y chờ = '+Math.round((m.slot(-1,0).y+m.hi)*100)+'.',body);
+      for(var i=0;i<6;i++){var a=m.slot(-1,i),c=m.slot(1,i);el('p','mono','Ô'+(i+1)+': trái X '+Math.round(a.x*100)+' Z '+Math.round(a.z*100)+' | phải X '+Math.round(c.x*100)+' Z '+Math.round(c.z*100),body)}
+    }
+    var go=el('button','btn go','Mở máy này để thực hành',body);go.onclick=function(){if(S.def.id!==cur)V.select(cur);$('course').hidden=true};
+  }
+  el('p','note','Kiến thức nền cho mô phỏng. Vận hành máy thật phải theo tài liệu hãng và được đào tạo tại chỗ.',body);
+}
+$('bCourse').onclick=function(){cur=S.def.id;page=0;render();$('course').hidden=false};
+$('cClose').onclick=function(){$('course').hidden=true};
+V.course={C:C,pct:pct};
+})();
+</script>
+
+<!-- 3) HIỂN THỊ 3D (Three.js r128) -->
+<script>
+(function(){
+'use strict';
+var V=window.VHT,S=V.S,D2R=Math.PI/180,view=document.getElementById('view'),loadEl=document.getElementById('load');
+
+function start(){
+var T=THREE;
+var renderer=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
+var mobile=window.matchMedia('(max-width:900px)').matches;
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,mobile?2:2.5));
+renderer.outputEncoding=T.sRGBEncoding;
+renderer.toneMapping=T.ACESFilmicToneMapping;
+renderer.toneMappingExposure=1.15;
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
+view.insertBefore(renderer.domElement,view.firstChild);
+var aniso=renderer.capabilities.getMaxAnisotropy();
+var scene=new T.Scene();scene.background=new T.Color(0x0b1220);scene.fog=new T.Fog(0x0b1220,22,48);
+var camera=new T.PerspectiveCamera(42,1,0.1,120);
+var controls=new T.OrbitControls(camera,renderer.domElement);
+controls.enableDamping=true;controls.maxPolarAngle=Math.PI*0.49;controls.minDistance=3;controls.maxDistance=28;
+
+/* Môi trường phản chiếu cho kim loại */
+(function(){
+  var env=new T.Scene();env.background=new T.Color(0x222a38);
+  [[0,9,0,10,10,0xffffff],[-9,3,0,6,5,0x8fb8ff],[9,3,2,6,5,0xffd9a0],[0,3,-9,12,4,0x99a8c0]].forEach(function(p){
+    var m=new T.Mesh(new T.PlaneGeometry(p[3],p[4]),new T.MeshBasicMaterial({color:p[5],side:T.DoubleSide}));
+    m.position.set(p[0],p[1],p[2]);m.lookAt(0,0,0);env.add(m);
+  });
+  var pm=new T.PMREMGenerator(renderer);scene.environment=pm.fromScene(env,0.04).texture;pm.dispose();
+})();
+scene.add(new T.AmbientLight(0xbfd2ff,0.35));
+var sun=new T.DirectionalLight(0xfff1dc,1.25);sun.position.set(6,12,7);sun.castShadow=true;
+sun.shadow.mapSize.set(mobile?2048:4096,mobile?2048:4096);
+Object.assign(sun.shadow.camera,{left:-8,right:8,top:8,bottom:-8,near:1,far:35});
+sun.shadow.bias=-0.0002;sun.shadow.normalBias=0.02;scene.add(sun);
+var rim=new T.DirectionalLight(0x38bdf8,0.7);rim.position.set(-8,5,-7);scene.add(rim);
+
+var floor=new T.Mesh(new T.PlaneGeometry(60,60),new T.MeshStandardMaterial({color:0x1a2233,roughness:0.85,metalness:0.15}));
+floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
+var g1=new T.GridHelper(60,120,0x22304d,0x1f2a42);g1.position.y=0.003;scene.add(g1);
+var g2=new T.GridHelper(60,30,0x0e7490,0x31486e);g2.position.y=0.005;scene.add(g2);
+[[0,5,10.2,0.12],[0,-4,10.2,0.12],[-5,0.5,0.12,9.1],[5,0.5,0.12,9.1]].forEach(function(l){
+  var m=new T.Mesh(new T.PlaneGeometry(l[2],l[3]),new T.MeshBasicMaterial({color:0xeab308}));
+  m.rotation.x=-Math.PI/2;m.position.set(l[0],0.008,l[1]);scene.add(m);
+});
+
+/* ---------- Hàm dựng khối ---------- */
+var root=null,M={};
+function mat(c,metal,rough,extra){return new T.MeshStandardMaterial(Object.assign({color:c,metalness:metal,roughness:rough},extra||{}))}
+function palette(){M={steel:mat(0xc7d0dc,0.9,0.28),dark:mat(0x1f2937,0.6,0.45),black:mat(0x07090d,0.3,0.6),white:mat(0xe8edf3,0.25,0.35),
+  blue:mat(0x1d4ed8,0.45,0.35),orange:mat(0xf97316,0.35,0.32),yellow:mat(0xfacc15,0.35,0.35),green:mat(0x15803d,0.2,0.5),red:mat(0xdc2626,0.3,0.4),
+  alu:mat(0xaeb8c4,0.85,0.38),paint:mat(0xd9dee5,0.35,0.42),gold:mat(0xffc51a,0.75,0.12,{emissive:0x553500}),cyan:mat(0x22d3ee,0.2,0.3,{emissive:0x0e7490}),
+  glass:mat(0x7dd3fc,0.1,0.05,{transparent:true,opacity:0.18,depthWrite:false})}}
+function add(geo,m,x,y,z,p){var o=new T.Mesh(geo,m);o.position.set(x||0,y||0,z||0);o.castShadow=!m.transparent;o.receiveShadow=true;(p||root).add(o);return o}
+function box(w,h,d,m,x,y,z,p){
+  var r=Math.min(w,h,d)*0.16;
+  if(Math.min(w,h,d)<0.06||m.transparent)return add(new T.BoxGeometry(w,h,d),m,x,y,z,p);
+  return rbox(w,h,d,Math.min(r,0.03),m,x,y,z,p);
+}
+function cyl(r,h,m,x,y,z,p,axis,r2){var o=add(new T.CylinderGeometry(r2===undefined?r:r2,r,h,48),m,x,y,z,p);if(axis==='x')o.rotation.z=-Math.PI/2;if(axis==='z')o.rotation.x=Math.PI/2;return o}
+function sph(r,m,x,y,z,p){return add(new T.SphereGeometry(r,32,20),m,x,y,z,p)}
+function rbox(w,h,d,r,m,x,y,z,p){
+  var a=w/2-r,b=h/2-r,s=new T.Shape();
+  s.moveTo(-a,-h/2+0.001);s.lineTo(a,-h/2+0.001);s.quadraticCurveTo(w/2,-h/2,w/2,-b);s.lineTo(w/2,b);s.quadraticCurveTo(w/2,h/2,a,h/2);
+  s.lineTo(-a,h/2);s.quadraticCurveTo(-w/2,h/2,-w/2,b);s.lineTo(-w/2,-b);s.quadraticCurveTo(-w/2,-h/2,-a,-h/2);
+  var bv=Math.min(0.04,d/4,r);
+  var g=new T.ExtrudeGeometry(s,{depth:d-2*bv,bevelEnabled:true,bevelSize:bv,bevelThickness:bv,bevelOffset:-bv,bevelSegments:3,curveSegments:12});
+  g.translate(0,0,-(d-2*bv)/2);return add(g,m,x,y,z,p);
+}
+function grp(x,y,z,p){var g=new T.Group();g.position.set(x||0,y||0,z||0);(p||root).add(g);return g}
+function canvasTex(w,h){var c=document.createElement('canvas');c.width=w;c.height=h;var t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;t.anisotropy=aniso;return{c:c.getContext('2d'),t:t}}
+function label(text,w,h,x,y,z,p){
+  var a=canvasTex(1024,Math.round(1024*h/w)),c=a.c,H=c.canvas.height;
+  c.fillStyle='#0f172a';c.fillRect(0,0,1024,H);c.strokeStyle='#f59e0b';c.lineWidth=10;c.strokeRect(5,5,1014,H-10);
+  c.fillStyle='#fff';c.textAlign='center';c.textBaseline='middle';c.font='900 '+Math.min(H*0.55,64)+'px system-ui,Arial';c.fillText(text,512,H/2,980);
+  var o=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:a.t,toneMapped:false}));o.position.set(x,y,z);(p||root).add(o);return o;
+}
+function bed(w,d,h){
+  rbox(w,0.3,d,0.08,M.white,0,h-0.15,0);
+  rbox(w-0.3,h-0.45,d-0.3,0.08,M.dark,0,(h-0.3)/2+0.15,0);
+  [-1,1].forEach(function(a){[-1,1].forEach(function(b){cyl(0.13,0.15,M.steel,a*(w/2-0.3),0.075,b*(d/2-0.3))})});
+  label('VŨ HUY TÙNG AUTOMATION',Math.min(3.4,w-0.8),0.3,0,h-0.52,(d-0.3)/2+0.012);
+}
+function tower(x,z){
+  cyl(0.05,2.2,M.steel,x,1.1,z);
+  var L=[0xef4444,0xf59e0b,0x22c55e].map(function(c,i){
+    var m=mat(c,0.1,0.25,{emissive:c,emissiveIntensity:0});cyl(0.13,0.2,m,x,2.72-i*0.22,z);return m});
+  cyl(0.14,0.06,M.dark,x,2.86,z);
+  return function(){L[0].emissiveIntensity=S.do[6]?1.6:0.03;L[1].emissiveIntensity=S.do[5]?1.3:0.03;L[2].emissiveIntensity=S.do[4]?1.3:0.03};
+}
+function trailView(toScene,radius,material){
+  var g=grp(),n=0,ver=-1,cg=new T.CylinderGeometry(1,1,1,10),sg=new T.SphereGeometry(1,12,8),up=new T.Vector3(0,1,0);
+  g.userData.geos=[cg,sg];
+  return function(){
+    if(ver!==S.trailVer){ver=S.trailVer;n=0;while(g.children.length)g.remove(g.children[0])}
+    for(;n<S.trail.length;n++){
+      var t=S.trail[n],a=toScene(t[0],t[1]),b=toScene(t[2],t[3]),d=b.clone().sub(a),len=d.length();
+      var c=new T.Mesh(cg,material);c.scale.set(radius,len,radius);c.position.copy(a).add(b).multiplyScalar(0.5);
+      if(len>0)c.quaternion.setFromUnitVectors(up,d.normalize());g.add(c);
+      var s=new T.Mesh(sg,material);s.scale.setScalar(radius);s.position.copy(b);g.add(s);
+    }
+  };
+}
+function gantry(half,z0,beamY){
+  [-half,half].forEach(function(x){box(0.22,0.18,z0,M.steel,x,1.04,0);box(0.1,0.06,z0,M.black,x,1.15,0)});
+  var beam=grp();
+  [-half,half].forEach(function(x){rbox(0.34,beamY-1.0,0.4,0.08,M.blue,x,(beamY+1.1)/2,-0.3,beam)});
+  rbox(half*2+0.5,0.42,0.3,0.08,M.white,0,beamY+0.15,-0.3,beam);
+  box(half*2,0.07,0.04,M.steel,0,beamY+0.22,-0.13,beam);box(half*2,0.07,0.04,M.steel,0,beamY+0.06,-0.13,beam);
+  return beam;
+}
+
+
+/* ---------- Cờ & bảng tên ---------- */
+function drawFlag(c,x,y,w){
+  var h=w*2/3,cx=x+w/2,cy=y+h/2,R=w/5;c.fillStyle='#da251d';c.fillRect(x,y,w,h);c.fillStyle='#ffff00';c.beginPath();
+  for(var i=0;i<10;i++){var a=-Math.PI/2+i*Math.PI/5,r=i%2?R*0.382:R;c[i?'lineTo':'moveTo'](cx+r*Math.cos(a),cy+r*Math.sin(a))}
+  c.closePath();c.fill();
+}
+function plate(title,sub,w,x,y,z,p){
+  var a=canvasTex(1024,256),c=a.c,g=c.createLinearGradient(0,0,0,256);g.addColorStop(0,'#f4f6f8');g.addColorStop(1,'#b9c2cd');
+  c.fillStyle=g;c.fillRect(0,0,1024,256);c.strokeStyle='#64748b';c.lineWidth=8;c.strokeRect(10,10,1004,236);
+  drawFlag(c,44,70,174);c.fillStyle='#0f172a';c.textBaseline='middle';c.font='900 70px system-ui,Arial';c.fillText(title,254,100,730);
+  c.fillStyle='#9f1239';c.font='700 46px system-ui,Arial';c.fillText(sub,254,180,730);
+  var o=new T.Mesh(new T.PlaneGeometry(w,w/4),new T.MeshStandardMaterial({map:a.t,metalness:0.3,roughness:0.4}));o.position.set(x,y,z);(p||root).add(o);return o;
+}
+/* ---------- Phụ kiện công nghiệp ---------- */
+function tube(pts,r,m,p){
+  var c=new T.CatmullRomCurve3(pts.map(function(a){return new T.Vector3(a[0],a[1],a[2])}));
+  return add(new T.TubeGeometry(c,48,r,12,false),m,0,0,0,p);
+}
+function profile(len,axis,x,y,z,p){ /* nhôm định hình có rãnh */
+  var s=0.12,d=axis==='x'?[len,s,s]:axis==='y'?[s,len,s]:[s,s,len];box(d[0],d[1],d[2],M.alu,x,y,z,p);
+  [-1,1].forEach(function(k){
+    if(axis==='y'){box(0.022,len-0.02,0.008,M.black,x,y,z+k*0.062,p);box(0.008,len-0.02,0.022,M.black,x+k*0.062,y,z,p)}
+    else if(axis==='x'){box(len-0.02,0.022,0.008,M.black,x,y,z+k*0.062,p)}
+    else box(0.008,0.022,len-0.02,M.black,x+k*0.062,y,z,p);
+  });
+}
+function bolts(y,xs,zs){xs.forEach(function(x){zs.forEach(function(z){cyl(0.045,0.025,M.steel,x,y,z);cyl(0.02,0.04,M.black,x,y,z)})})}
+function estop(x,y,z,p){box(0.26,0.26,0.1,M.yellow,x,y,z,p);cyl(0.07,0.06,M.black,x,y,z+0.07,p,'z');cyl(0.095,0.05,M.red,x,y,z+0.12,p,'z')}
+function pushBtn(x,y,z,m,p){cyl(0.07,0.03,M.steel,x,y,z,p,'z');cyl(0.052,0.05,m,x,y,z+0.025,p,'z')}
+function vents(x,y,z,w,n){for(var i=0;i<n;i++)box(w,0.025,0.02,M.black,x,y+i*0.065,z)}
+function hmi(x,z,title,h,ry){
+  var g=grp(x,0,z);g.rotation.y=ry||0;h=h||1.7;
+  cyl(0.26,0.06,M.dark,0,0.03,0,g);cyl(0.055,h-0.3,M.alu,0,(h-0.3)/2,0,g);
+  box(0.95,0.68,0.14,M.dark,0,h,0,g);
+  var a=canvasTex(512,320),c=a.c;c.fillStyle='#08152b';c.fillRect(0,0,512,320);c.fillStyle='#b91c1c';c.fillRect(0,0,512,62);
+  drawFlag(c,16,12,57);c.fillStyle='#fff';c.font='bold 28px system-ui,Arial';c.fillText(title,88,42,410);
+  ['#16a34a','#d97706','#2563eb','#334155','#334155','#334155'].forEach(function(col,i){var bx=24+(i%3)*160,by=90+Math.floor(i/3)*96;c.fillStyle=col;c.fillRect(bx,by,144,76);
+    c.fillStyle='#fff';c.font='bold 24px system-ui,Arial';c.fillText(['AUTO','MANUAL','HOME','I/O','RECIPE','ALARM'][i],bx+22,by+47)});
+  c.fillStyle='#e8c25a';c.font='20px system-ui,Arial';c.fillText('VŨ HUY TÙNG AUTOMATION',24,302);
+  var scr=new T.Mesh(new T.PlaneGeometry(0.82,0.51),new T.MeshBasicMaterial({map:a.t,toneMapped:false}));scr.position.set(0,h+0.04,0.076);g.add(scr);
+  pushBtn(-0.3,h-0.28,0.07,M.green,g);pushBtn(-0.12,h-0.28,0.07,M.blue,g);estop(0.28,h-0.28,0.05,g);
+}
+function cabinet(x,z,w,h,title,ry){
+  var g=grp(x,0,z);g.rotation.y=ry||0;
+  box(w,0.1,0.7,M.black,0,0.05,0,g);box(w,h,0.72,M.paint,0,h/2+0.1,0,g);
+  box(0.012,h-0.16,0.012,M.black,0,h/2+0.1,0.368,g);
+  [-0.09,0.09].forEach(function(k){box(0.045,0.3,0.05,M.dark,k,h*0.58,0.39,g)});
+  for(var i=0;i<6;i++)box(w*0.3,0.022,0.015,M.black,-w*0.25,0.3+i*0.06,0.368,g);
+  pushBtn(w*0.18,h*0.88,0.37,M.green,g);pushBtn(w*0.3,h*0.88,0.37,M.yellow,g);estop(w*0.25,h*0.72,0.39,g);
+  if(title)plate(title,'Tủ điện điều khiển',w*0.82,0,h-0.08-w*0.02,0.45,g);
+}
+function fence(x0,z0,x1,z1){
+  var dx=x1-x0,dz=z1-z0,len=Math.hypot(dx,dz),n=Math.max(1,Math.round(len/1.3)),g=grp((x0+x1)/2,0,(z0+z1)/2);g.rotation.y=-Math.atan2(dz,dx);
+  var w=len/n;
+  for(var i=0;i<=n;i++){box(0.09,1.9,0.09,M.yellow,-len/2+i*w,0.95,0,g);box(0.18,0.03,0.18,M.dark,-len/2+i*w,0.015,0,g)}
+  [0.22,1.85].forEach(function(y){box(len,0.045,0.04,M.black,0,y,0,g)});
+  for(var x=-len/2+0.13;x<len/2;x+=0.13)box(0.009,1.62,0.009,M.dark,x,1.035,0,g);
+  for(var y=0.45;y<1.8;y+=0.23)box(len,0.009,0.009,M.dark,0,y,0,g);
+}
+function curtain(x,z,h){
+  [x,-x].forEach(function(a){box(0.14,h,0.16,M.yellow,a,h/2,z);box(0.05,h-0.3,0.02,M.black,a,h/2,z+0.085);sph(0.03,M.cyan,a,h-0.06,z+0.09);box(0.3,0.04,0.3,M.dark,a,0.02,z)});
+}
+function guard(hw,z,y0,y1,depth){ /* khung che phía sau, hở mặt trước */
+  [-hw,hw].forEach(function(x){profile(y1-y0,'y',x,(y0+y1)/2,z);profile(y1-y0,'y',x,(y0+y1)/2,z+depth);profile(depth,'z',x,y1,z+depth/2);
+    box(0.03,y1-y0-0.16,depth-0.12,M.glass,x,(y0+y1)/2,z+depth/2)});
+  profile(hw*2,'x',0,y1,z);profile(hw*2,'x',0,y0+0.06,z);box(hw*2-0.12,y1-y0-0.18,0.03,M.glass,0,(y0+y1)/2,z);
+}
+
+/* ---------- Bổ sung chi tiết cho từng máy ---------- */
+var DECOR={
+glue:function(){
+  guard(3.72,-2.34,0.96,3.5,1.5);
+  plate('VŨ HUY TÙNG','Máy bôi keo 3 trục XYZ · Sản phẩm mô phỏng',2.4,0,3.12,-2.26);
+  [-3.4,3.4].forEach(function(x){box(0.28,0.3,0.3,M.dark,x,1.15,2.43);cyl(0.1,0.16,M.black,x,1.15,2.64,null,'z')}); /* motor servo trục Y */
+  cyl(0.24,0.85,M.steel,-3.3,3.4,-1.7);cyl(0.26,0.09,M.dark,-3.3,3.87,-1.7);cyl(0.07,0.12,M.gold,-3.3,3.96,-1.7); /* bình keo áp lực */
+  tube([[-3.3,3.0,-1.7],[-2.4,3.5,-1.3],[-0.8,3.5,-0.8],[0,2.9,-0.1]],0.035,M.blue);
+  estop(-3.2,0.68,2.34);pushBtn(-2.7,0.68,2.34,M.green);pushBtn(-2.45,0.68,2.34,M.yellow);
+  [-2.9,2.9].forEach(function(x){vents(x,0.3,2.31,0.6,5)});
+  bolts(1.09,[-3.0,-1.5,0,1.5,3.0],[-2.0,2.0]);
+},
+scara:function(){
+  cabinet(-3.4,-2.6,1.5,1.5,'YAMAHA / EPSON');hmi(4.3,0.2,'SCARA 4 TRỤC',1.6,-0.5);
+  fence(-4.6,-3.4,4.6,-3.4);curtain(3.55,2.9,1.6);
+  tube([[-0.45,0.35,-0.25],[-0.85,1.5,-0.55],[-0.7,3.0,-0.4],[0,3.15,0]],0.07,M.black);
+  tube([[-2.9,0.1,-2.3],[-1.6,0.05,-1.5],[-0.6,0.15,-0.4]],0.055,M.black);
+  bolts(0.16,[-0.55,0.55],[-0.3,0.3]);
+},
+robot6:function(){
+  cabinet(-4.3,-2.2,1.5,1.8,'BỘ ĐIỀU KHIỂN',0.45);hmi(4.6,0.3,'ROBOT 6 TRỤC',1.5,-0.6);
+  fence(-5.2,-3.7,5.2,-3.7);fence(-5.2,-3.7,-5.2,1.2);fence(5.2,-3.7,5.2,-1.2);curtain(3.9,3.4,1.6);
+  tube([[-4.0,0.1,-1.8],[-2.5,0.06,-1.6],[-1.2,0.08,-0.8],[-0.55,0.3,-0.35]],0.085,M.black);
+  bolts(0.17,[-0.55,0,0.55],[-0.55,0.55]);
+},
+vision:function(){
+  cabinet(-2.9,-2.3,1.6,1.7,'KEYENCE / COGNEX');hmi(2.9,-2.1,'VISION INSPECTION',1.9);
+  box(0.5,0.45,0.45,M.blue,4.1,0.95,-1.05);cyl(0.19,0.55,M.dark,4.1,0.95,-1.55,null,'z');for(var i=0;i<6;i++)cyl(0.21,0.025,M.black,4.1,0.95,-1.36-i*0.07,null,'z'); /* motor giảm tốc */
+  [-1.2,0.6,2.9].forEach(function(x){box(0.1,0.22,0.1,M.dark,x,1.17,0.86);cyl(0.035,0.05,M.orange,x,1.22,0.8,null,'z');tube([[x,1.08,0.88],[x,0.85,0.9],[x+0.25,0.8,0.8]],0.016,M.black)});
+  [-1,1].forEach(function(k){box(7.6,0.05,0.03,M.alu,0,1.17,k*0.64)});
+  tube([[-0.3,2.65,-0.2],[-0.5,3.05,-0.8],[-1.6,2.6,-1.8],[-2.6,1.8,-2.2]],0.03,M.black);
+  estop(-3.3,0.95,0.83);bolts(1.07,[-3.8,-1.3,1.3,3.8],[-0.76,0.76]);
+},
+cnc:function(){
+  guard(3.07,-2.12,0.81,4.0,1.6);
+  plate('VŨ HUY TÙNG','Máy phay CNC 3 trục · HAAS / FANUC',2.2,0,3.72,-2.04);
+  box(5.9,0.22,0.2,M.paint,0,4.12,-2.12);
+  [-1.35,1.35].forEach(function(x){box(0.22,0.2,1.2,M.steel,x,1.37,0);box(0.12,0.1,0.35,M.dark,x*1.12,1.5,0)}); /* má kẹp */
+  tube([[0.9,3.9,-1.6],[1.2,3.1,-1.1],[0.7,2.2,-0.7],[0.25,1.75,-0.25]],0.04,M.orange);
+  hmi(4.2,0.9,'CNC CONTROL',1.75,-0.45);
+  box(1.0,0.45,0.7,M.dark,-3.9,0.25,0.9);cyl(0.16,0.3,M.blue,-3.9,0.63,0.9);tube([[-3.9,0.75,0.9],[-3.5,1.3,0.5],[-2.6,1.1,0.2]],0.045,M.black);
+  bolts(1.29,[-1.65,1.65],[-1.1,1.1]);
+},
+press:function(){
+  curtain(2.0,1.55,2.6);
+  box(1.6,1.1,0.9,M.blue,-3.2,0.65,-2.0);cyl(0.28,0.8,M.dark,-3.2,1.6,-2.0,null,'x');for(var i=0;i<7;i++)cyl(0.31,0.03,M.black,-3.45+i*0.09,1.6,-2.0,null,'x');
+  cyl(0.11,0.04,M.white,-2.75,0.9,-1.53,null,'z');box(0.015,0.08,0.01,M.red,-2.75,0.93,-1.5);
+  [-0.25,0.25].forEach(function(k){tube([[-2.6,1.2,-2.0+k],[-1.8,3.2,-1.7+k],[-0.9,5.2,-0.9],[k,5.7,-0.4]],0.065,M.black)});
+  for(var j=0;j<14;j++){var st=box(0.14,0.13,0.012,j%2?M.black:M.yellow,-0.91+j*0.14,0.9,0.862)}
+  plate('VŨ HUY TÙNG','Máy ép thủy lực tự động · KOMATSU / SCHULER',2.4,0,4.75,1.2);
+  cabinet(3.6,-1.9,1.3,1.8,'PLC MÁY ÉP',-0.3);hmi(3.2,1.6,'HYDRAULIC PRESS',1.55,-0.4);
+  estop(-1.6,0.55,1.5);pushBtn(-1.2,0.55,1.45,M.green);pushBtn(1.2,0.55,1.45,M.green);
+},
+laser:function(){
+  var safe=mat(0xf59e0b,0.1,0.08,{transparent:true,opacity:0.22,depthWrite:false});
+  [-2.5,2.5].forEach(function(x){profile(2.7,'y',x,2.2,-1.72);profile(2.7,'y',x,2.2,-0.4);profile(1.32,'z',x,3.55,-1.06);box(0.03,2.4,1.2,safe,x,2.2,-1.06)});
+  profile(5.0,'x',0,3.55,-1.72);box(4.9,2.5,0.03,safe,0,2.2,-1.76);
+  box(1.1,1.0,0.9,M.paint,-3.4,0.55,-0.6);vents(-3.4,0.3,-0.14,0.8,5);estop(-3.4,0.85,-0.14);
+  plate('MARKEM / BYSTRONIC','Nguồn laser & hút khói',0.95,-3.4,0.68,-0.12);
+  var duct=[[-1.5,1.4,-1.0],[-2.0,2.2,-1.35],[-3.1,2.0,-1.0],[-3.4,1.1,-0.6]];tube(duct,0.13,M.dark);
+  box(0.5,0.25,0.4,M.dark,-1.5,1.28,-1.0);
+  box(0.55,0.09,0.4,M.dark,1.2,0.06,2.3);box(0.45,0.07,0.3,M.yellow,1.2,0.13,2.3);
+  hmi(3.6,0.6,'LASER MARKING',1.65,-0.5);bolts(1.14,[-1.55,1.55],[-0.9,0.9]);
+},
+cobot:function(){
+  box(1.3,0.62,1.0,M.paint,-4.1,0.5,-1.4);box(1.34,0.06,1.04,M.alu,-4.1,0.84,-1.4);vents(-4.1,0.35,-0.89,0.8,5);
+  [-4.6,-3.6].forEach(function(x){[-1.75,-1.05].forEach(function(z){cyl(0.09,0.09,M.black,x,0.09,z,null,'x')})});
+  hmi(4.2,0.2,'UR10e TEACH PENDANT',1.35,-0.6);
+  plate('VŨ HUY TÙNG','Cobot UR10e · Vận hành cộng tác',2.2,0,2.3,-3.3);[-1,1].forEach(function(x){cyl(0.04,2.05,M.alu,x,1.03,-3.32);cyl(0.2,0.04,M.dark,x,0.02,-3.32)});
+  tube([[-3.6,0.55,-1.3],[-2.2,0.05,-1.2],[-1.0,0.06,-0.5],[-0.4,0.25,-0.15]],0.045,M.black);
+}
+};
+
+/* ---------- Nhà xưởng (dựng 1 lần) ---------- */
+(function(){
+  var keep=root;palette();root=new T.Group();root.name='';scene.add(root);
+  var wall=mat(0x26334a,0.2,0.8),steel=mat(0x3b4a66,0.6,0.45),lampM=new T.MeshBasicMaterial({color:0xfff6dd,toneMapped:false});
+  box(44,10,0.3,wall,0,5,-14);
+  for(var x=-21;x<=21;x+=1.5)box(0.06,10,0.06,steel,x,5,-13.82);
+  [-18,-12,-6,6,12,18].forEach(function(x){box(0.4,9,0.4,steel,x,4.5,-10.5);box(0.6,0.9,0.6,M.yellow,x,0.45,-10.5);box(0.22,0.3,14,steel,x,9,-7)});
+  box(37,0.3,0.25,steel,0,9,-10.5);
+  [-9,-3,3,9].forEach(function(x){[-7,-1].forEach(function(z){cyl(0.02,1.2,M.black,x,8.4,z);cyl(0.55,0.35,M.dark,x,7.7,z,null,null,0.18);var d=add(new T.CircleGeometry(0.5,32),lampM,x,7.51,z);d.rotation.x=Math.PI/2;d.castShadow=false})});
+  var a=canvasTex(2048,512),c=a.c;c.fillStyle='#0b1a36';c.fillRect(0,0,2048,512);c.strokeStyle='#e8c25a';c.lineWidth=16;c.strokeRect(12,12,2024,488);
+  drawFlag(c,90,106,450);c.fillStyle='#fff';c.font='900 120px system-ui,Arial';c.fillText('VŨ HUY TÙNG',620,190,1340);
+  c.fillStyle='#e8c25a';c.font='900 120px system-ui,Arial';c.fillText('AUTOMATION',620,330,1340);c.fillStyle='#cbd5e1';c.font='52px system-ui,Arial';c.fillText('TỰ ĐỘNG HÓA VIỆT NAM · NHÀ MÁY THÔNG MINH',620,430,1340);
+  var b=new T.Mesh(new T.PlaneGeometry(13,3.25),new T.MeshBasicMaterial({map:a.t,toneMapped:false}));b.position.set(0,4.2,-13.75);root.add(b);
+  [-13,13].forEach(function(x){ /* kệ kho */
+    [-2.4,0,2.4].forEach(function(dx){box(0.1,4,0.1,M.blue,x+dx,2,-11.8)});
+    [0.6,2.1,3.6].forEach(function(y){box(5,0.1,1.1,M.orange,x,y,-11.8);[-1.6,-0.4,1,1.9].forEach(function(dx,i){box(0.8,0.55+(i%2)*0.2,0.8,mat(0x9a7b4f,0,0.9),x+dx,y+0.35+(i%2)*0.1,-11.8)})});
+  });
+  [-6.6,6.6].forEach(function(x){var m=new T.Mesh(new T.PlaneGeometry(1.5,18),mat(0x14532d,0.1,0.7));m.rotation.x=-Math.PI/2;m.position.set(x,0.01,0);m.receiveShadow=true;root.add(m);
+    [-0.82,0.82].forEach(function(k){box(0.09,0.012,18,M.yellow,x+k,0.014,0)})});
+  root=keep;
+})();
+
+/* ---------- Dựng từng máy ---------- */
+var BUILD={};
+BUILD.glue=function(){
+  bed(7.6,4.9,0.95);var lamp=tower(4.1,-1.9);
+  box(6.3,0.14,4.3,M.dark,0,1.01,0);box(5.9,0.05,3.9,mat(0x0f5132,0.25,0.45),0,1.075,0);
+  [-2.75,2.75].forEach(function(x){[-1.75,1.75].forEach(function(z){cyl(0.07,0.06,M.gold,x,1.12,z)})});
+  var trail=trailView(function(X,Y){return new T.Vector3((X-300)/100,1.135,(200-Y)/100)},0.033,M.gold);
+  var beam=gantry(3.4,4.6,2.55),car=grp(0,0,0,beam),zg=grp(0,0,0,car);
+  rbox(0.6,0.75,0.2,0.05,M.dark,0,2.7,-0.04,car);
+  cyl(0.15,0.55,M.white,0,0.55,0,zg);cyl(0.17,0.1,M.blue,0,0.86,0,zg);cyl(0.012,0.28,M.steel,0,0.14,0,zg,null,0.055);
+  box(0.12,0.5,0.1,M.steel,0,0.8,-0.08,zg);
+  var cam=grp(0.55,0,0,car);box(0.28,0.4,0.28,M.black,0,2.35,0,cam);cyl(0.1,0.18,M.dark,0,2.06,0,cam);
+  var ringM=mat(0xffffff,0,0.3,{emissive:0xcffafe,emissiveIntensity:0.2});
+  var ring=add(new T.TorusGeometry(0.2,0.045,16,48),ringM,0,1.94,0,cam);ring.rotation.x=Math.PI/2;
+  box(0.4,0.05,0.1,M.dark,-0.25,2.5,0,cam);
+  var glob=sph(0.045,M.gold,0,0,0);
+  cyl(0.06,0.7,M.steel,3.3,1.3,2.15);rbox(1.35,0.85,0.1,0.06,M.black,3.3,2,2.15);
+  var lcd=canvasTex(512,320),scr=new T.Mesh(new T.PlaneGeometry(1.22,0.74),new T.MeshBasicMaterial({map:lcd.t,toneMapped:false}));
+  scr.position.set(3.3,2,2.205);root.add(scr);var lt=0;
+  return function(dt,now){
+    var x=(S.j.X-300)/100,z=(200-S.j.Y)/100,tip=1.9-S.j.Z*0.01;
+    beam.position.z=z;car.position.x=x;zg.position.y=tip;
+    ringM.emissiveIntensity=S.sens.cam&&(S.run||S.do[3])?1.8:0.15;
+    glob.visible=S.do[0];glob.position.set(x,tip,z);
+    trail();lamp();
+    if(now-lt>250){lt=now;var c=lcd.c;c.fillStyle='#062a3a';c.fillRect(0,0,512,320);c.fillStyle='#22d3ee';c.font='bold 32px monospace';
+      c.fillText('VHT DISPENSER',24,48);c.fillStyle='#fff';c.font='30px monospace';
+      c.fillText('X '+S.j.X.toFixed(1),24,108);c.fillText('Y '+S.j.Y.toFixed(1),24,150);c.fillText('Z '+S.j.Z.toFixed(1),24,192);
+      c.fillText('OK '+S.ok+'  NG '+S.ng,24,244);c.fillStyle=S.do[0]?'#facc15':'#94a3b8';c.fillText(S.do[0]?'VAN KEO: ON':'VAN KEO: OFF',24,294);lcd.t.needsUpdate=true}
+  };
+};
+
+function partMeshes(make){
+  var list=S.parts.map(function(){return make()});
+  return function(yaw){S.parts.forEach(function(p,i){list[i].position.set(p.x,p.y,p.z);list[i].rotation.y=p.held?yaw:0})};
+}
+function tray(x,z,y,color){
+  var m=mat(color,0.3,0.45);
+  box(1.7,0.1,1.35,m,x,y-0.05,z);
+  box(1.7,0.16,0.07,m,x,y+0.08,z-0.64);box(1.7,0.16,0.07,m,x,y+0.08,z+0.64);
+  box(0.07,0.16,1.35,m,x-0.82,y+0.08,z);box(0.07,0.16,1.35,m,x+0.82,y+0.08,z);
+  box(0.25,y-0.1,0.25,M.dark,x,(y-0.1)/2,z);box(0.9,0.06,0.7,M.steel,x,0.03,z);
+}
+BUILD.scara=function(){
+  var C=V.SC,lamp=tower(3.9,-1.2);
+  tray(-C.tx,C.tz,0.75,0x1d4ed8);tray(C.tx,C.tz,0.75,0x15803d);
+  label('KHAY TRÁI',1.1,0.22,-C.tx,0.55,C.tz+0.7);label('KHAY PHẢI',1.1,0.22,C.tx,0.55,C.tz+0.7);
+  cyl(0.75,0.15,M.dark,0,0.075,0);cyl(0.42,2.2,M.white,0,1.2,0);
+  label('VŨ HUY TÙNG',0.75,0.2,0,1.3,0.43);
+  var a1=grp(0,2.45,0);
+  cyl(0.42,0.34,M.blue,0,0,0,a1);rbox(0.5,0.3,C.L1,0.1,M.white,0,0,C.L1/2,a1);cyl(0.34,0.36,M.blue,0,0,C.L1,a1);
+  var a2=grp(0,0.33,C.L1,a1);
+  cyl(0.34,0.3,M.white,0,0,0,a2);rbox(0.46,0.32,C.L2,0.1,M.white,0,0,C.L2/2,a2);cyl(0.29,0.55,M.blue,0,0.08,C.L2,a2);
+  var shaft=grp(0,0,C.L2,a2),vacM=mat(0x22d3ee,0.2,0.3,{emissive:0x22d3ee,emissiveIntensity:0});
+  cyl(0.07,2.0,M.steel,0,1.14,0,shaft);cyl(0.14,0.1,M.dark,0,0.19,0,shaft);cyl(0.09,0.14,M.black,0,0.07,0,shaft,null,0.07);
+  box(0.3,0.03,0.04,M.red,0,0.24,0,shaft);var led=sph(0.06,vacM,0,0.32,0.12,shaft);
+  var parts=partMeshes(function(){var g=grp();box(0.3,0.16,0.3,M.gold,0,0,0,g);box(0.14,0.02,0.14,M.black,0,0.09,0,g);return g});
+  return function(){
+    a1.rotation.y=S.j.J1*D2R;a2.rotation.y=S.j.J2*D2R;
+    shaft.rotation.y=S.j.R*D2R;shaft.position.y=(2.0-S.j.Z*0.008)-2.78;
+    vacM.emissiveIntensity=S.do[0]?2:0;parts((S.j.J1+S.j.J2+S.j.R)*D2R);lamp();
+  };
+};
+
+function arm(id){
+  var d=V.ARM[id],co=id==='cobot',lamp=tower(3.9,-2.2);
+  var body=co?mat(0xd5dbe3,0.75,0.25):M.orange,cap=co?mat(0x38bdf8,0.3,0.3):M.dark,rings=[];
+  function ring(p,x,y,z,r,axis){
+    var m=mat(0x22c55e,0.1,0.3,{emissive:0x22c55e,emissiveIntensity:1.4});rings.push(m);
+    var o=add(new T.TorusGeometry(r,0.028,12,48),m,x,y,z,p);if(axis==='x')o.rotation.y=Math.PI/2;else o.rotation.x=Math.PI/2;
+  }
+  function joint(p,r,len){
+    cyl(r,len,body,0,0,0,p,'x');
+    [-1,1].forEach(function(s){
+      if(co){cyl(r*0.93,0.09,cap,s*(len/2+0.04),0,0,p,'x');ring(p,s*(len/2),0,0,r*0.97,'x')}
+      else{cyl(r*0.72,0.08,cap,s*(len/2+0.04),0,0,p,'x');for(var i=0;i<6;i++){var a=i*Math.PI/3;sph(0.025,M.steel,s*(len/2+0.09),Math.cos(a)*r*0.5,Math.sin(a)*r*0.5,p)}}
+    });
+  }
+  function link(p,len,w){
+    if(co){cyl(w/2,len,body,0,len/2,0,p)}
+    else{rbox(w,len,w*0.85,0.12,body,0,len/2,0,p);cyl(0.05,len*0.65,M.black,w/2+0.04,len/2,-0.1,p)}
+  }
+  cyl(0.8,0.16,M.dark,0,0.08,0);
+  var j1=grp(0,0,0);
+  cyl(co?0.36:0.6,d.H-0.4,co?M.dark:body,0,(d.H-0.4)/2+0.16,0,j1);
+  if(co)ring(j1,0,d.H-0.25,0,0.37,'y');
+  label(co?'UR10e · VHT':'VŨ HUY TÙNG',0.72,0.18,0,0.55,co?0.37:0.61,j1);
+  var j2=grp(0,d.H,0,j1);joint(j2,co?0.34:0.45,co?0.66:0.9);link(j2,d.L1,co?0.38:0.48);
+  if(!co){
+    [-1,1].forEach(function(k){cyl(0.17,0.34,M.black,k*0.34,0,-0.42,j2,'z');cyl(0.19,0.06,M.steel,k*0.34,0,-0.24,j2,'z')});
+    cyl(0.11,d.L1*0.5,M.dark,-0.38,d.L1*0.28,-0.2,j2);cyl(0.055,d.L1*0.4,M.steel,-0.38,d.L1*0.68,-0.2,j2);
+    tube([[0.34,0.1,-0.3],[0.4,d.L1*0.4,-0.42],[0.4,d.L1*0.8,-0.38],[0.34,d.L1,-0.25]],0.06,M.black,j2);
+    plate('VŨ HUY TÙNG','FANUC · KUKA · ABB',1.1,0.245,d.L1*0.5,0,j2).rotation.y=Math.PI/2;
+  }else tube([[0.2,0.15,-0.16],[0.27,d.L1*0.5,-0.2],[0.2,d.L1-0.15,-0.16]],0.022,M.black,j2);
+  var j3=grp(0,d.L1,0,j2);joint(j3,co?0.28:0.36,co?0.56:0.74);
+  var j4=grp(0,0,0,j3);link(j4,d.L2,co?0.3:0.34);
+  if(!co){cyl(0.27,0.5,cap,0,0.45,0,j4);[-1,1].forEach(function(k){cyl(0.1,0.3,M.black,k*0.13,0.12,-0.3,j4)});tube([[0.18,0.1,-0.2],[0.24,d.L2*0.5,-0.3],[0.16,d.L2-0.1,-0.18]],0.04,M.black,j4)}else ring(j4,0,d.L2-0.3,0,0.16,'y');
+  var j5=grp(0,d.L2,0,j4);joint(j5,co?0.19:0.2,co?0.38:0.4);
+  cyl(0.13,d.L3-0.34,body,0,(d.L3-0.34)/2,0,j5);
+  var j6=grp(0,d.L3-0.34,0,j5);
+  cyl(0.17,0.08,M.steel,0,0.04,0,j6);box(0.56,0.14,0.2,M.dark,0,0.15,0,j6);
+  var f=[-1,1].map(function(s){var g=grp(s*0.25,0,0,j6);box(0.07,0.26,0.16,M.steel,0,0.34,0,g);box(0.03,0.14,0.14,M.black,-s*0.045,0.38,0,g);g.userData.s=s;return g});
+  tray(-d.tx,d.tz,1.0,co?0x0e7490:0x334155);tray(d.tx,d.tz,1.0,0x15803d);
+  var parts=partMeshes(function(){var g=grp();box(0.36,0.36,0.36,mat(0x38bdf8,0.5,0.3),0,0,0,g);box(0.37,0.07,0.37,M.yellow,0,0,0,g);return g});
+  var path=null;
+  if(co){
+    /* quỹ đạo gắp an toàn + vùng quét người */
+    var curve=new T.QuadraticBezierCurve3(new T.Vector3(-d.tx,1.9,d.tz),new T.Vector3(0,2.3,3.6),new T.Vector3(d.tx,1.9,d.tz));
+    path=new T.Line(new T.BufferGeometry().setFromPoints(curve.getPoints(60)),new T.LineDashedMaterial({color:0x22d3ee,dashSize:0.16,gapSize:0.1}));
+    path.computeLineDistances();root.add(path);
+    var zm=new T.MeshBasicMaterial({color:0x22c55e,transparent:true,opacity:0.14,side:T.DoubleSide,depthWrite:false});
+    var zone=add(new T.RingGeometry(3.4,3.9,96),zm,0,0.02,0);zone.rotation.x=-Math.PI/2;zone.castShadow=false;
+  }else{
+  }
+  return function(){
+    j1.rotation.y=S.j.J1*D2R;j2.rotation.x=S.j.J2*D2R;j3.rotation.x=S.j.J3*D2R;j4.rotation.y=S.j.J4*D2R;j5.rotation.x=S.j.J5*D2R;j6.rotation.y=S.j.J6*D2R;
+    var open=S.do[0]?0.215:0.27;f.forEach(function(g){g.position.x+=(g.userData.s*open-g.position.x)*0.3});
+    var held=S.parts.some(function(p){return p.held});
+    parts(held?(S.j.J1+S.j.J6)*D2R:0);
+    var col=S.estop?0xef4444:co&&S.sens.human?0xf59e0b:S.run?0x22c55e:0x3b82f6;
+    if(co){rings.forEach(function(m){m.color.setHex(col);m.emissive.setHex(col)});zm.color.setHex(col)}
+    lamp();
+  };
+}
+BUILD.robot6=function(){return arm('robot6')};
+BUILD.cobot=function(){return arm('cobot')};
+
+BUILD.vision=function(){
+  var lamp=tower(3.8,-1.6);
+  [-1,1].forEach(function(s){box(8.4,0.22,0.12,M.steel,0,0.95,s*0.72)});
+  [-3.8,-1.3,1.3,3.8].forEach(function(x){[-0.65,0.65].forEach(function(z){box(0.12,0.9,0.12,M.dark,x,0.45,z)})});
+  box(8.2,0.08,1.3,M.black,0,0.98,0);
+  var slats=[];for(var i=0;i<32;i++)slats.push(box(0.04,0.012,1.3,M.dark,0,1.025,0));
+  [-4.1,4.1].forEach(function(x){cyl(0.13,1.5,M.steel,x,0.95,0,null,'z')});
+  [-1,1].forEach(function(s){box(0.14,2.2,0.14,M.white,-0.3,1.7,s*0.95)});box(0.3,0.14,2.05,M.white,-0.3,2.82,0);
+  var cam=grp(-0.3,0,0);box(0.45,0.42,0.45,M.black,0,2.45,0,cam);cyl(0.13,0.24,M.dark,0,2.14,0,cam);
+  var rm=mat(0xffffff,0,0.3,{emissive:0xffffff,emissiveIntensity:0.2});var r=add(new T.TorusGeometry(0.34,0.06,16,64),rm,0,1.95,0,cam);r.rotation.x=Math.PI/2;
+  var light=new T.PointLight(0xffffff,0,4);light.position.set(-0.3,1.8,0);root.add(light);
+  label('KEYENCE / COGNEX — VHT VISION',2,0.22,-0.3,3.02,0.0);
+  cyl(0.14,0.8,M.steel,1.8,1.2,-1.35,null,'z');var rod=grp(1.8,1.2,-0.95);
+  cyl(0.055,1.0,M.white,0,0,-0.4,rod,'z');box(0.75,0.22,0.08,M.red,0,0,0.12,rod);
+  box(1.3,0.08,1.1,M.red,1.8,0.55,1.55);box(1.3,0.35,0.06,M.red,1.8,0.72,2.1);box(0.1,0.55,0.1,M.dark,1.8,0.27,1.55);
+  label('KHAY NG',0.9,0.2,1.8,0.72,2.14);
+  var pool=grp(),meshes=new Map(),solder=mat(0xfbbf24,0.9,0.2);
+  function pcb(p){
+    var g=grp(0,0,0,pool);box(0.9,0.06,0.9,M.green,0,0,0,g);box(0.3,0.08,0.3,M.black,-0.12,0.07,-0.1,g);box(0.22,0.07,0.16,M.black,0.22,0.06,0.2,g);
+    for(var i=0;i<6;i++)box(0.06,0.02,0.1,solder,-0.33+i*0.13,0.04,0.38,g);
+    cyl(0.07,0.14,M.steel,-0.28,0.1,0.18,g);
+    if(p.ng){var c=box(0.24,0.06,0.09,M.red,0.2,0.09,-0.24,g);c.rotation.y=0.7}
+    return g;
+  }
+  return function(){
+    var off=S.j.B/100;slats.forEach(function(s,i){s.position.x=-4+((i*0.25+off)%8)});
+    cam.position.y=(S.j.H-50)*0.005;rod.position.z=-0.95+S.j.C*0.0095;
+    var on=S.do[3]&&S.sens.cam;rm.emissiveIntensity=on?3:0.2;light.intensity=on?2.5:0;
+    var live=new Set(S.data.pcbs);
+    meshes.forEach(function(g,p){if(!live.has(p)){pool.remove(g);g.traverse(function(o){if(o.geometry)o.geometry.dispose()});meshes.delete(p)}});
+    S.data.pcbs.forEach(function(p){
+      var g=meshes.get(p);if(!g){g=pcb(p);meshes.set(p,g)}
+      var k=p.push,fall=Math.max(0,(k-0.7)/0.3);
+      g.position.set(p.x,1.06-fall*0.42,k*1.55);
+    });
+    lamp();
+  };
+};
+
+BUILD.cnc=function(){
+  bed(6.2,4.4,0.8);var lamp=tower(3.5,-1.8);
+  box(5.0,0.2,3.6,M.dark,0,0.9,0);for(var i=-3;i<=3;i++)box(5.0,0.02,0.07,M.black,0,1.005,i*0.5);
+  box(3.6,0.28,2.6,mat(0x9aa7b8,0.85,0.32),0,1.14,0);
+  [-1.95,1.95].forEach(function(x){box(0.3,0.26,0.7,M.blue,x,1.13,0);cyl(0.07,0.1,M.steel,x,1.31,0)});
+  var trail=trailView(function(X,Y){return new T.Vector3((X-200)/100,1.283,(150-Y)/100)},0.045,mat(0xf1f5f9,1,0.12));
+  var beam=gantry(2.7,4.0,3.0),car=grp(0,0,0,beam),zg=grp(0,0,0,car);
+  rbox(0.75,0.9,0.22,0.06,M.dark,0,3.1,-0.02,car);
+  rbox(0.55,0.75,0.5,0.1,M.red,0,1.15,0,zg);cyl(0.17,0.28,M.steel,0,0.65,0,zg);
+  var spin=grp(0,0,0,zg);cyl(0.11,0.22,M.dark,0,0.42,0,spin);cyl(0.05,0.32,M.gold,0,0.16,0,spin);
+  [0,1,2,3].forEach(function(i){var a=i*Math.PI/2,b=box(0.018,0.28,0.035,M.steel,Math.cos(a)*0.052,0.15,Math.sin(a)*0.052,spin);b.rotation.y=-a});
+  [-2.9,2.9].forEach(function(x){box(0.04,1.6,3.6,M.glass,x,1.7,0)});box(5.8,1.8,0.04,M.glass,0,1.8,-1.95);
+  var chips=[];for(var k=0;k<60;k++){var c=box(0.03,0.012,0.05,M.steel,0,-1,0);c.userData={t:Math.random()};chips.push(c)}
+  return function(dt){
+    var x=(S.j.X-200)/100,z=(150-S.j.Y)/100,tip=2.5-S.j.Z*0.01;
+    beam.position.z=z;car.position.x=x;zg.position.y=tip;
+    if(S.do[1])spin.rotation.y+=dt*45;
+    var cut=S.do[2]&&S.run&&!S.blocked;
+    chips.forEach(function(c,i){
+      var u=c.userData;u.t+=dt*2.4;if(u.t>1){u.t=0;u.a=Math.random()*6.28;u.s=0.2+Math.random()*0.7}
+      c.visible=cut;var a=u.a||i,s=(u.s||0.4)*u.t;
+      c.position.set(x+Math.cos(a)*s,tip+0.05+u.t*(1-u.t)*0.9,z+Math.sin(a)*s);c.rotation.set(a,u.t*9,a);
+    });
+    trail();lamp();
+  };
+};
+
+BUILD.press=function(){
+  bed(4.6,3.0,0.8);var lamp=tower(3.4,-1.4);
+  box(2.0,0.3,1.7,M.dark,0,0.95,0);box(1.3,0.15,1.2,M.steel,0,1.175,0);
+  [-1.5,1.5].forEach(function(x){[-0.9,0.9].forEach(function(z){cyl(0.11,3.6,M.steel,x,2.6,z)})});
+  rbox(3.6,0.7,2.3,0.12,M.blue,0,4.75,0);label('VHT HYDRAULIC PRESS',2.6,0.3,0,4.75,1.17);
+  cyl(0.48,0.9,M.white,0,5.55,0);cyl(0.53,0.12,M.dark,0,6.0,0);
+  var ram=grp();rbox(3.4,0.45,2.1,0.08,M.yellow,0,0.55,0,ram);box(1.0,0.34,0.9,M.dark,0,0.17,0,ram);
+  var piston=cyl(0.22,1,M.steel,0,4,0);
+  [-1.5,1.5].forEach(function(x){[-0.9,0.9].forEach(function(z){cyl(0.18,0.55,M.dark,x,0.55,z,ram)})});
+  var hm=mat(0x22c55e,0.2,0.3,{emissive:0x22c55e,emissiveIntensity:0.2});cyl(0.3,0.09,hm,0,1.06,0.62);
+  box(3.0,0.08,1.0,M.steel,-2.45,1.19,0);box(3.0,0.08,1.0,M.steel,2.45,1.19,0);
+  [-3.7,3.7].forEach(function(x){box(0.1,1.15,0.8,M.dark,x,0.57,0)});
+  var flat=grp(),formed=grp();cyl(0.42,0.1,mat(0xd6dde7,0.9,0.25),0,0,0,flat);
+  var cm=mat(0x93c5fd,0.9,0.2),ng=mat(0xef4444,0.6,0.3);
+  var disc=cyl(0.5,0.05,cm,0,-0.025,0,formed),cup=cyl(0.33,0.13,cm,0,0.065,0,formed,null,0.26);
+  var pf=box(0.18,0.2,0.6,M.red,0,1.33,0),pe=box(0.18,0.2,0.6,M.green,0,1.33,0);
+  return function(){
+    var y=3.4-S.j.P*0.008;ram.position.y=y;
+    var top=y+0.77,len=Math.max(0.05,4.45-top);piston.scale.y=len;piston.position.y=top+len/2;
+    var d=S.data,x=-2.6+S.j.F*0.026+S.j.E*0.026;
+    flat.visible=!d.formed;formed.visible=!!d.formed;flat.position.set(x,1.29,0);formed.position.set(x,1.29,0);
+    disc.material=cup.material=d.bad?ng:cm;
+    pf.position.x=-3.15+S.j.F*0.026;pe.position.x=-0.6+S.j.E*0.026;pe.visible=S.j.E>0;
+    hm.emissiveIntensity=S.sens.part&&S.j.P>200?1.8:0.15;
+    lamp();
+  };
+};
+
+BUILD.laser=function(){
+  bed(5.2,3.6,0.85);var lamp=tower(3.0,-1.4);
+  box(3.9,0.16,2.5,M.dark,0,0.93,0);box(3.4,0.12,2.1,mat(0xaab4c2,0.9,0.35),0,1.075,0);
+  var trail=trailView(function(X,Y){return new T.Vector3(X/60,1.138,-Y/60)},0.017,mat(0x111827,0.5,0.55,{emissive:0x3a1500}));
+  box(0.45,3.0,0.35,M.white,0,2.3,-1.6);box(0.3,0.3,1.3,M.dark,0,3.65,-0.95);
+  var head=grp();rbox(0.95,0.55,0.9,0.1,M.white,0,0.28,-0.1,head);cyl(0.2,0.28,M.dark,0,-0.12,0,head);cyl(0.14,0.04,M.cyan,0,-0.27,0,head);
+  label('LASER · VHT',0.8,0.2,0,0.3,0.36,head);
+  var bm=new T.MeshBasicMaterial({color:0xff2a2a,transparent:true,opacity:0.85,blending:T.AdditiveBlending,depthWrite:false});
+  var beam=add(new T.CylinderGeometry(0.012,0.012,1,8),bm,0,0,0);beam.castShadow=false;
+  var spot=sph(0.055,new T.MeshBasicMaterial({color:0xfff1a8}),0,0,0);spot.castShadow=false;
+  var pl=new T.PointLight(0xff5533,0,2.5);root.add(pl);var up=new T.Vector3(0,1,0),A=new T.Vector3(),B=new T.Vector3();
+  return function(dt,now){
+    var hy=3.0+(S.j.Z-25)*0.01;head.position.y=hy;
+    A.set(0,hy-0.29,0);B.set(S.j.X/60,1.14,-S.j.Y/60);
+    var on=S.do[2]&&!S.estop;beam.visible=spot.visible=on;
+    var d=B.clone().sub(A),len=d.length();beam.scale.y=len;beam.position.copy(A).add(B).multiplyScalar(0.5);beam.quaternion.setFromUnitVectors(up,d.normalize());
+    spot.position.copy(B);spot.scale.setScalar(0.8+0.4*Math.abs(Math.sin(now/30)));
+    pl.position.set(B.x,1.4,B.z);pl.intensity=on?1.6:0;
+    trail();lamp();
+  };
+};
+
+/* ---------- Chuyển máy: xóa sạch máy cũ, dựng máy mới ---------- */
+function dispose(obj){
+  obj.traverse(function(o){
+    if(o.geometry)o.geometry.dispose();
+    if(o.userData.geos)o.userData.geos.forEach(function(g){g.dispose()});
+    if(o.material){if(o.material.map)o.material.map.dispose();o.material.dispose()}
+    if(o.shadow&&o.shadow.map)o.shadow.map.dispose();
+  });
+  Object.keys(M).forEach(function(k){M[k].dispose()});
+}
+var update=null,shown=-1;
+function frameCamera(){
+  var v=S.def.view,a=camera.aspect,k=a<1.35?Math.pow(1.35/a,0.75):1;
+  controls.target.set(v[3],v[4],v[5]);
+  camera.position.set(v[3]+(v[0]-v[3])*k,v[4]+(v[1]-v[4])*k,v[5]+(v[2]-v[5])*k);
+  controls.update();
+}
+var shownId='';
+function rebuild(){
+  if(root){scene.remove(root);dispose(root)}
+  palette();root=new T.Group();root.name=S.def.id;scene.add(root);
+  update=BUILD[S.def.id]();DECOR[S.def.id]();shown=S.ver;
+  if(shownId!==S.def.id){shownId=S.def.id;frameCamera()}
+}
+function resize(){
+  var w=view.clientWidth,h=view.clientHeight;if(!w||!h)return;
+  renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix();
+}
+if(window.ResizeObserver)new ResizeObserver(resize).observe(view);
+window.addEventListener('resize',resize);resize();
+document.getElementById('camReset').onclick=frameCamera;
+document.getElementById('spin').onclick=function(){controls.autoRotate=!controls.autoRotate;controls.autoRotateSpeed=1.2;this.classList.toggle('on',controls.autoRotate)};
+loadEl.style.display='none';
+V.render=function(dt,now){
+  if(shown!==S.ver)rebuild();
+  update(dt,now);controls.update();renderer.render(scene,camera);
+};
+V.log('Đồ họa 3D sẵn sàng');
+}
+
+/* Tải thư viện bất đồng bộ, có CDN dự phòng */
+function loadScript(urls,done,fail){
+  var i=0;(function next(){
+    if(i>=urls.length){fail();return}
+    var s=document.createElement('script');s.src=urls[i++];s.onload=done;s.onerror=function(){s.remove();next()};
+    document.head.appendChild(s);
+  })();
+}
+function failed(msg){loadEl.style.display='flex';loadEl.textContent=msg;V.log(msg,'e')}
+var NOLIB='Không tải được Three.js. Hãy kiểm tra Internet rồi tải lại trang (PLC vẫn hoạt động).';
+loadScript(['https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js','https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js','https://unpkg.com/three@0.128.0/build/three.min.js'],function(){
+  loadScript(['https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js','https://unpkg.com/three@0.128.0/examples/js/controls/OrbitControls.js'],function(){
+    try{start()}catch(e){console.error(e);failed('Lỗi khởi tạo 3D (WebGL): '+e.message)}
+  },function(){failed(NOLIB)});
+},function(){failed(NOLIB)});
+/* Tailwind: tải sau, tắt preflight để không đè giao diện sẵn có */
+loadScript(['https://cdn.tailwindcss.com/3.4.17'],function(){window.tailwind.config={corePlugins:{preflight:false}}},function(){});
+})();
+</script>
+</body>
+</html>
